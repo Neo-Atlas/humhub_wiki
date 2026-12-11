@@ -1,23 +1,24 @@
 <?php
 
-use humhub\libs\Html;
+use humhub\components\View;
+use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerActiveRecord;
-use humhub\modules\ui\form\widgets\ContentHiddenCheckbox;
-use humhub\modules\ui\form\widgets\ContentVisibilitySelect;
-use humhub\modules\ui\view\components\View;
+use humhub\modules\topic\widgets\TopicPicker;
 use humhub\modules\wiki\assets\Assets;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\forms\PageEditForm;
-use humhub\modules\wiki\widgets\WikiEditor;
-use humhub\modules\ui\form\widgets\ActiveForm;
-use humhub\modules\wiki\widgets\WikiLinkModal;
+use humhub\modules\wiki\widgets\TemplateSelectModal;
 use humhub\modules\wiki\widgets\WikiContent;
+use humhub\modules\wiki\widgets\WikiEditor;
+use humhub\modules\wiki\widgets\WikiLinkJsModal;
 use humhub\modules\wiki\widgets\WikiPagePicker;
 use humhub\modules\wiki\widgets\WikiPath;
-use humhub\widgets\Button;
-use humhub\modules\wiki\widgets\TemplateSelectModal;
-use humhub\widgets\Modal;
-use humhub\modules\topic\widgets\TopicPicker;
+use humhub\widgets\bootstrap\Alert;
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\form\ActiveForm;
+use humhub\widgets\form\ContentHiddenCheckbox;
+use humhub\widgets\form\ContentVisibilitySelect;
+use humhub\widgets\modal\JsModal;
 
 /* @var $this View */
 /* @var $model PageEditForm */
@@ -26,198 +27,194 @@ use humhub\modules\topic\widgets\TopicPicker;
 /* @var $displayFieldCategory bool */
 /* @var $diffUrl string */
 /* @var $discardChangesUrl string */
+/* @var $templateCount int */
 
 Assets::register($this);
 ?>
 <div class="panel panel-default">
-    <div class="panel-body">
-        <div class="row<?= $model->page->isCategory ? ' wiki-category-page-edit' : '' ?>">
+    <div class="panel-body<?= $model->page->isCategory ? ' wiki-category-page-edit' : '' ?>">
+        <?php WikiContent::begin([
+            'id' => 'wiki-page-edit',
+            'cssClass' => 'wiki-page-content',
+        ]) ?>
 
-            <?php WikiContent::begin([
-                'id' => 'wiki-page-edit',
-                'cssClass' => 'wiki-page-content',
-            ]) ?>
-            
-            <?php if ($templateCount > 0) :?>
-                <?= TemplateSelectModal::widget(['container' => $contentContainer]); ?>
-            <?php endif;?>
+        <?php if ($templateCount > 0): ?>
+            <?= TemplateSelectModal::widget(['container' => $contentContainer]) ?>
+        <?php endif; ?>
 
-            <?= Modal::widget([
-                'id' => 'placeholderModal',
-                'header' => Yii::t('WikiModule.base', '<strong>Fill in Placeholders</strong>'),
-                'body' => '<div id="placeholderFormContainer">
-                    <form id="templatePlaceholderForm">
-                        <div id="placeholderFormFields"></div>
-                    <button type="submit" class="btn btn-primary mt-2">'.Yii::t('WikiModule.base', 'Insert') .'</button>
-                    </form>
-                </div>',
-                'footer' => false
-            ]); ?>
+        <?= JsModal::widget([
+            'id' => 'placeholderModal',
+            'title' => Yii::t('WikiModule.base', '<strong>Fill in Placeholders</strong>'),
+            'body' => '<div id="placeholderFormContainer">
+                <form id="templatePlaceholderForm">
+                    <div id="placeholderFormFields"></div>
+                    <button type="submit" class="btn btn-primary mt-2">' . Yii::t('WikiModule.base', 'Insert') . '</button>
+                </form>
+            </div>',
+            'footer' => false,
+        ]) ?>
 
-            <?= Modal::widget([
-                'id' => 'revisionLabelModal',
-                'header' => Yii::t('WikiModule.base', '<strong>Do you want to save the page as a new Revision</strong>'),
-                'body' => '<div id="placeholderFormContainer">
-                    <strong>'.Yii::t('WikiModule.base', 'Tip:').'</strong>
-                    '. Yii::t('WikiModule.base', 'The revision should be increased in the event of major or far-reaching changes.') .'
-                    
-                </div>',
-                'footer' => Button::defaultType(Yii::t('WikiModule.base', 'Keep current revision'))
-                                ->action('wiki.Form.revisionLabelNoIncrement')
-                                ->loader(false)
-                            .
-                            Button::primary(Yii::t('WikiModule.base', 'Increment revision'))
-                                ->action('wiki.Form.revisionLabelIncrement')
-                                ->loader(false)
-            ]); ?>
+        <?= JsModal::widget([
+            'id' => 'revisionLabelModal',
+            'title' => Yii::t('WikiModule.base', '<strong>Do you want to save the page as a new Revision</strong>'),
+            'body' => '<strong>' . Yii::t('WikiModule.base', 'Tip:') . '</strong> '
+                . Yii::t('WikiModule.base', 'The revision should be increased in the event of major or far-reaching changes.'),
+            'footer' => Button::light(Yii::t('WikiModule.base', 'Keep current revision'))
+                    ->action('wiki.Form.revisionLabelNoIncrement')->loader(false)
+                . Button::primary(Yii::t('WikiModule.base', 'Increment revision'))
+                    ->action('wiki.Form.revisionLabelIncrement')->loader(false),
+        ]) ?>
 
-            <div class="wiki-headline">
-                <div class="wiki-headline-top">
-                    <?= WikiPath::widget(['page' => $model->page]) ?>
+        <div class="wiki-headline">
+            <div class="wiki-headline-top">
+                <?= WikiPath::widget(['page' => $model->page]) ?>
+                <?php if ($templateCount > 0): ?>
                     <div class="Button-right-align">
-                        <?php if ($templateCount > 0) :?>
-                            <?= Button::save(Yii::t('WikiModule.base','Add Template'))->icon('fa-plus')->action('insertTemplate')->loader(false)->cssClass('toggle-numbering') ?>
-                        <?php endif;?>
-                    </div>
-                    <?php if (!$requireConfirmation) : ?>
-                        <div>
-                            <?= Button::defaultType(Yii::t('WikiModule.base', 'Cancel'))
-                                ->link($model->page->isNewRecord ? Url::toOverview($model->container) : Url::toWiki($model->page)) ?>
-                            <?= Button::save()->action('wiki.Form.submit') ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <div class="wiki-page-title" data-url-editing-timer-update = <?=Url::toWikiEditingTimerUpdate($model->page);?>><?= $model->getTitle() ?></div>
-            </div>
-
-            <?php $form = ActiveForm::begin([
-                'enableClientValidation' => false,
-                'options' => [
-                    'data-ui-widget' => 'wiki.Form',
-                    'data-change-category-confirm' => Yii::t('WikiModule.base', 'Are you really sure? All existing category page assignments will be removed!'),
-                    'data-is-category' => $model->page->isCategory,
-                    'data-ui-init' => '1',
-                ],
-                'acknowledge' => true,
-            ]); ?>
-
-            <?= $form->field($model, 'latestRevisionNumber')->hiddenInput()->label(false); ?>
-            <?php if ($requireConfirmation) : ?>
-                <div class="alert alert-danger">
-                    <?= Yii::t(
-                        'WikiModule.base',
-                        '<strong>Warning!</strong><br><br>Another user has updated this page since you have started editing it. Please confirm that you want to overwrite those changes.<br>:linkToCompare',
-                        [':linkToCompare' => Button::asLink('<i class="fa fa-arrow-right"></i>&nbsp;' . Yii::t('WikiModule.base', 'Compare changes'))->action('compareOverwriting', $diffUrl)->cssClass('colorDanger')],
-                    ); ?>
-                </div>
-                <?= $form->field($model, 'backOverwriting')->hiddenInput()->label(false); ?>
-                <?= $form->field($model, 'confirmOverwriting')->checkbox()->label(); ?>
-
-                <?= Button::save(Yii::t('WikiModule.base', 'Overwrite'))->submit() ?>
-
-                <?= Button::save(Yii::t('WikiModule.base','Merge'))->action('openUrlLink', Url::toWikiMerge($model->page))?>
-
-                <?= Button::save(Yii::t('WikiModule.base','Create Copy'))->action('openUrlLink', Url::toWikiCreateCopy($model->page))?>
-                
-                <?= Button::defaultType(Yii::t('WikiModule.base', 'Back'))->action('backOverwriting')->icon('back')->loader(false); ?>
-
-                <div class="pull-right">
-                    <?= Button::danger(Yii::t('WikiModule.base', 'Discard my changes'))->link($discardChangesUrl)->icon('close')->loader(true); ?>
-                </div>
-            <?php else : ?>
-                <?= $form->field($model, 'confirmOverwriting')->hiddenInput()->label(false); ?>
-            <?php endif; ?>
-
-            <div<?php if ($requireConfirmation) : ?> style="display:none"<?php endif; ?>>
-
-                <?= $form->field($model->page, 'title')
-                    ->textInput([
-                        'placeholder' => Yii::t('WikiModule.base', 'New page title'),
-                        'disabled' => $model->isDisabledField('title'),
-                    ])->label(false); ?>
-                <?= $form->field($model, 'isAppendable')->hiddenInput()->label(false) ?>
-                <?= $form->field($model, 'appendableContent')->hiddenInput()->label(false);?>
-                <?= $form->field($model, 'appendableContentPlaceholder')->hiddenInput()->label(false);?>
-
-                <?= $form->field($model->revision, 'content')->widget(WikiEditor::class)->label(false) ?>
-
-                <?php $category = $form->field($model->page, 'parent_page_id') ?>
-                <?= $displayFieldCategory
-                    ? $category->widget(WikiPagePicker::class, [
-                        'model' => $model->page,
-                        'maxInput' => 30,
-                        'disabled' => $model->isDisabledField('parent_page_id'),
-                    ])
-                    : $category->hiddenInput() ?>
-
-                <?= $form->beginCollapsibleFields(Yii::t('WikiModule.base', 'Advanced settings')); ?>
-
-                <?php if (!$model->canAdminister()) : ?>
-                    <div class="alert alert-info">
-                        <?= Yii::t(
-                            'WikiModule.base',
-                            'In order to edit all fields, you need the permission to administer wiki pages.',
-                        ); ?>
+                        <?= Button::save(Yii::t('WikiModule.base', 'Add Template'))->icon('fa-plus')
+                            ->action('insertTemplate')->loader(false)->cssClass('toggle-numbering') ?>
                     </div>
                 <?php endif; ?>
+                <?php if (!$requireConfirmation) : ?>
+                    <div>
+                        <?= Button::light(Yii::t('WikiModule.base', 'Cancel'))
+                            ->link($model->page->isNewRecord ? Url::toOverview($model->container) : Url::toWiki($model->page))
+                            ->loader(false) ?>
+                        <?= Button::save()->action('wiki.Form.submit') ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <div class="wiki-page-title" data-url-editing-timer-update="<?= Html::encode(Url::toWikiEditingTimerUpdate($model->page)) ?>"><?= $model->getTitle() ?></div>
+        </div>
 
-                <?= $form->field($model, 'revisionLabelEnabled')->checkbox([
-                    'label' => Yii::t('WikiModule.base', 'Enable revision label'),
-                    'disabled' => $model->isDisabledField('revisionLabelEnabled')]); ?>
+        <?php $form = ActiveForm::begin([
+            'enableClientValidation' => false,
+            'options' => [
+                'data-ui-widget' => 'wiki.Form',
+                'data-change-category-confirm' => Yii::t('WikiModule.base', 'Are you really sure? All existing category page assignments will be removed!'),
+                'data-is-category' => $model->page->isCategory,
+                'data-ui-init' => '1',
+            ],
+            'acknowledge' => true,
+        ]); ?>
 
-                <?= $form->field($model->page, 'is_home')->checkbox([
-                    'title' => Yii::t('WikiModule.base', 'Overwrite the wiki index start page?'),
-                    'disabled' => $model->isDisabledField('is_home'),
-                ]) ?>
+        <?= $form->field($model, 'latestRevisionNumber')->hiddenInput()->label(false); ?>
+        <?php if ($requireConfirmation) : ?>
+            <?= Alert::danger(Yii::t(
+                    'WikiModule.base',
+                    '<strong>Warning!</strong><br><br>Another user has updated this page since you have started editing it. Please confirm that you want to overwrite those changes.<br>:linkToCompare',
+                    [':linkToCompare' => Button::asLink(Yii::t('WikiModule.base', 'Compare changes'))->icon('arrow-right')->action('compareOverwriting', $diffUrl)->cssClass('link-danger')],
+                ))
+                    ->closeButton(false)
+                    ->style('display: block !important') // Prevent the POST action to hide the alert box ?>
+            <?= $form->field($model, 'backOverwriting')->hiddenInput()->label(false); ?>
+            <?= $form->field($model, 'confirmOverwriting')->checkbox()->label(); ?>
 
-                <?= $form->field($model, 'isPublic')->widget(ContentVisibilitySelect::class, [
-                    'readonly' => $model->isDisabledField('isPublic'),
-                ]) ?>
+            <?= Button::save(Yii::t('WikiModule.base', 'Overwrite'))->submit() ?>
+            <?= Button::save(Yii::t('WikiModule.base', 'Merge'))->action('openUrlLink', Url::toWikiMerge($model->page)) ?>
+            <?= Button::save(Yii::t('WikiModule.base', 'Create Copy'))->action('openUrlLink', Url::toWikiCreateCopy($model->page)) ?>
 
-                <?= $form->field($model->page, 'admin_only')->checkbox([
-                    'title' => Yii::t('WikiModule.base', 'Disable edit access for non wiki administrators?'),
-                    'disabled' => $model->isDisabledField('admin_only'),
-                ]) ?>
+            <?= Button::light(Yii::t('WikiModule.base', 'Back'))->action('backOverwriting')->icon('back')->loader(false); ?>
 
-                <?= $form->field($model->page, 'is_container_menu')->checkbox([
-                    'disabled' => $model->isDisabledField('is_container_menu'),
-                ]) ?>
-                <div id="container_menu_order_field"<?php if (!$model->page->is_container_menu) : ?> style="display: none"<?php endif; ?>>
-                    <?= $form->field($model->page, 'container_menu_order')->textInput([
-                        'disabled' => $model->isDisabledField('container_menu_order'),
-                    ]) ?>
+            <div class="float-end">
+                <?= Button::danger(Yii::t('WikiModule.base', 'Discard my changes'))->link($discardChangesUrl)->icon('close')->loader(true); ?>
+            </div>
+        <?php else : ?>
+            <?= $form->field($model, 'confirmOverwriting')->hiddenInput()->label(false); ?>
+        <?php endif; ?>
+
+        <div<?php if ($requireConfirmation) : ?> style="display:none"<?php endif; ?>>
+
+            <?= $form->field($model->page, 'title')
+                ->textInput([
+                    'placeholder' => Yii::t('WikiModule.base', 'New page title'),
+                    'disabled' => $model->isDisabledField('title'),
+                ])->label(false); ?>
+            <?= $form->field($model, 'isAppendable')->hiddenInput()->label(false) ?>
+            <?= $form->field($model, 'appendableContent')->hiddenInput()->label(false) ?>
+            <?= $form->field($model, 'appendableContentPlaceholder')->hiddenInput()->label(false) ?>
+
+            <?= $form->field($model->revision, 'content')->widget(WikiEditor::class)->label(false) ?>
+
+            <?php $category = $form->field($model->page, 'parent_page_id') ?>
+            <?= $displayFieldCategory
+                ? $category->widget(WikiPagePicker::class, [
+                    'model' => $model->page,
+                    'maxInput' => 30,
+                    'disabled' => $model->isDisabledField('parent_page_id'),
+                ])
+                : $category->hiddenInput() ?>
+
+            <?= $form->beginCollapsibleFields(Yii::t('WikiModule.base', 'Advanced settings')); ?>
+
+            <?php if (!$model->canAdminister()) : ?>
+                <div class="alert alert-info">
+                    <?= Yii::t(
+                        'WikiModule.base',
+                        'In order to edit all fields, you need the permission to administer wiki pages.',
+                    ); ?>
                 </div>
+            <?php endif; ?>
 
-                <?= $form->field($model, 'hidden')->widget(ContentHiddenCheckbox::class) ?>
+            <?= $form->field($model, 'revisionLabelEnabled')->checkbox([
+                'label' => Yii::t('WikiModule.base', 'Enable revision label'),
+                'disabled' => $model->isDisabledField('revisionLabelEnabled'),
+            ]) ?>
 
-                <?= $form->endCollapsibleFields(); ?>
+            <?= $form->field($model->page, 'is_home')->checkbox([
+                'title' => Yii::t('WikiModule.base', 'Overwrite the wiki index start page?'),
+                'disabled' => $model->isDisabledField('is_home'),
+            ]) ?>
 
-                <?= $form->field($model, 'topics')->widget(TopicPicker::class, ['options' => ['disabled' => $model->isDisabledField('topics')]])->label(false) ?>
-                
-                <?php if (!$model->isNewPage() && $model->revisionLabelEnabled): ?>
-                    <?= $form->field($model, 'saveAsNewRevision')->hiddenInput()->label(false); ?>
-                <?php endif ?>
+            <?= $form->field($model, 'isPublic')->widget(ContentVisibilitySelect::class, [
+                'readonly' => $model->isDisabledField('isPublic'),
+            ]) ?>
 
-                <hr>
+            <?= $form->field($model->page, 'admin_only')->checkbox([
+                'title' => Yii::t('WikiModule.base', 'Disable edit access for non wiki administrators?'),
+                'disabled' => $model->isDisabledField('admin_only'),
+            ]) ?>
 
-                <?= Button::defaultType(Yii::t('WikiModule.base', 'Cancel'))
-                    ->link($model->page->isNewRecord ? Url::toOverview($model->container) : Url::toWiki($model->page)) ?>                
-                
-                <?= Button::save()->action('wiki.Form.submit') ?>
+            <?= $form->field($model->page, 'is_container_menu')->checkbox([
+                'disabled' => $model->isDisabledField('is_container_menu'),
+            ]) ?>
+            <div id="container_menu_order_field"<?= $model->page->is_container_menu ? '' : ' class="d-none"' ?>>
+                <?= $form->field($model->page, 'container_menu_order')->textInput([
+                    'disabled' => $model->isDisabledField('container_menu_order'),
+                ]) ?>
             </div>
 
-            <?php ActiveForm::end(); ?>
+            <?= $form->field($model, 'hidden')->widget(ContentHiddenCheckbox::class) ?>
 
-            <?php WikiContent::end() ?>
+            <?= $form->endCollapsibleFields(); ?>
 
+            <?= $form->field($model, 'topics')->widget(TopicPicker::class, ['options' => ['disabled' => $model->isDisabledField('topics')]])->label(false) ?>
+            <?php if (!$model->isNewPage() && $model->revisionLabelEnabled): ?>
+                <?= $form->field($model, 'saveAsNewRevision')->hiddenInput()->label(false) ?>
+            <?php endif; ?>
+
+            <hr>
+
+            <?= Button::light(Yii::t('WikiModule.base', 'Cancel'))
+                ->link($model->page->isNewRecord ? Url::toOverview($model->container) : Url::toWiki($model->page))
+                ->loader(false) ?>
+            <?= Button::save()->action('wiki.Form.submit') ?>
         </div>
+
+        <?php ActiveForm::end(); ?>
+
+        <?php WikiContent::end() ?>
+
     </div>
 </div>
 
-<?= WikiLinkModal::widget(['contentContainer' => $contentContainer]) ?>
+<?= WikiLinkJsModal::widget(['contentContainer' => $contentContainer]) ?>
 
 <script <?= Html::nonce() ?>>
     $('input[name="WikiPage[is_container_menu]"]').click(function () {
-        $('#container_menu_order_field').toggle($(this).prop('checked'));
+        if ($(this).prop('checked')) {
+            $('#container_menu_order_field').removeClass('d-none');
+        } else {
+            $('#container_menu_order_field').addClass('d-none');
+        }
     })
 </script>

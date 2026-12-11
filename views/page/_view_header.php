@@ -1,13 +1,13 @@
 <?php
 
-use humhub\libs\Html;
+use humhub\helpers\Html;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
 use humhub\modules\wiki\widgets\WikiMenu;
 use humhub\modules\wiki\widgets\WikiPath;
-use humhub\widgets\Link;
+use humhub\widgets\bootstrap\Link;
 use humhub\widgets\TimeAgo;
 use humhub\widgets\Button;
 
@@ -68,7 +68,7 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
         <?php endif; ?>
 
         <?php if ($page->content->isPublic()) : ?>
-            <?= Icon::get('globe')->tooltip(Yii::t('ContentModule.widgets_views_label', 'Public'))->color('info') ?>
+            <?= Icon::get('globe')->tooltip(Yii::t('ContentModule.widgets_views_label', 'Public'))->color('accent') ?>
         <?php endif; ?>
 
         <?php if ($page->admin_only) : ?>

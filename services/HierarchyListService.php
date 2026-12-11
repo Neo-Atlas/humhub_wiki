@@ -18,19 +18,15 @@ use Yii;
 
 class HierarchyListService
 {
-    private ContentContainerActiveRecord $container;
-
     /**
      * @var HierarchyItem[] $items
      */
     private array $items = [];
 
-    private ?int $currentItemId;
+    private readonly ?int $currentItemId;
 
-    public function __construct(ContentContainerActiveRecord $container)
+    public function __construct(private readonly ContentContainerActiveRecord $container)
     {
-        $this->container = $container;
-
         $query = WikiPage::find()
             ->select([
                 WikiPage::tableName() . '.id',
@@ -52,8 +48,8 @@ class HierarchyListService
         $userSettings = Yii::$app->user->isGuest ? null : Yii::$app->user->getIdentity()->getSettings();
 
         foreach ($this->items as $id => $item) {
-            if ($item->parentId !== null &&
-                isset($this->items[$item->parentId])) {
+            if ($item->parentId !== null
+                && isset($this->items[$item->parentId])) {
                 $this->items[$item->parentId]->isCategory = true;
             }
 
@@ -134,8 +130,8 @@ class HierarchyListService
     public function getCurrentPageId(): ?int
     {
         $controller = Yii::$app->controller;
-        if (!($controller instanceof PageController) ||
-            !$this->container->is($controller->contentContainer)) {
+        if (!($controller instanceof PageController)
+            || !$this->container->is($controller->contentContainer)) {
             return null;
         }
 

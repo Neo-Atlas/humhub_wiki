@@ -2,15 +2,11 @@
 
 namespace humhub\modules\wiki\widgets;
 
-use humhub\modules\wiki\models\WikiTemplate;
-use humhub\widgets\Modal;
-use humhub\widgets\Button;
-use humhub\widgets\ModalButton;
-use yii\helpers\Html;
-use humhub\modules\content\helpers\ContentContainerHelper;
 use humhub\modules\content\components\ContentContainerActiveRecord;
+use humhub\modules\wiki\models\WikiTemplate;
+use humhub\widgets\modal\JsModal;
 
-class TemplateSelectModal extends Modal
+class TemplateSelectModal extends JsModal
 {
     /**
      * @var ContentContainerActiveRecord
@@ -22,8 +18,8 @@ class TemplateSelectModal extends Modal
     public function run()
     {
         $templates = WikiTemplate::find()
-        ->where(['contentcontainer_id' => $this->container])
-        ->all();
+            ->where(['contentcontainer_id' => $this->container->contentcontainer_id])
+            ->all();
 
         return $this->render('templateSelectModal', [
             'templates' => $templates,

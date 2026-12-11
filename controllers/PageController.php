@@ -3,7 +3,7 @@
 namespace humhub\modules\wiki\controllers;
 
 use humhub\components\access\ControllerAccess;
-use humhub\libs\Html;
+use humhub\helpers\Html;
 use humhub\modules\wiki\helpers\HeadlineExtractor;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\DefaultSettings;
@@ -61,7 +61,7 @@ class PageController extends BaseController
      * @throws StaleObjectException
      * @throws Throwable
      */
-    public function actionView(int $id = null, $revisionId = null)
+    public function actionView(?int $id = null, $revisionId = null)
     {
         $page = $this->getWikiPage($id);
         if (!$page) {
@@ -438,7 +438,7 @@ class PageController extends BaseController
         return $this->asJson($output);
     }
 
-    public function actionEntry(int $id = null)
+    public function actionEntry(?int $id = null)
     {
         if ($page = $this->getWikiPage($id)) {
             $revision = $this->getRevision($page);

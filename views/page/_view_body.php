@@ -5,9 +5,9 @@
  * @license https://www.humhub.com/licences
  */
 
+use humhub\components\View;
 use humhub\modules\comment\widgets\Comments;
 use humhub\modules\content\widgets\ContentObjectLinks;
-use humhub\modules\ui\view\components\View;
 use humhub\modules\wiki\assets\Assets;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
@@ -40,7 +40,7 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
 <div class="wall-entry-controls social-controls">
     <?= ContentObjectLinks::widget([
         'object' => $page,
-        'seperator' => '&middot;',
+        'seperator' => ' &middot; ',
     ]) ?>
 </div>
 

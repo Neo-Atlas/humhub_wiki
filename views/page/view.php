@@ -1,5 +1,6 @@
 <?php
-use humhub\modules\ui\view\components\View;
+
+use humhub\components\View;
 use humhub\modules\wiki\assets\Assets;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
@@ -15,17 +16,15 @@ Assets::register($this);
 ?>
 <div class="panel panel-default">
     <div class="panel-body">
-        <div class="row">
-            <?php WikiContent::begin(['cssClass' => 'wiki-page-content']) ?>
+        <?php WikiContent::begin(['cssClass' => 'wiki-page-content']) ?>
 
-                <?= $this->render('_view_body', [
-                    'page' => $page,
-                    'revision' => $revision,
-                    'canEdit' => $canEdit,
-                    'content' => $content,
-                ]) ?>
+            <?= $this->render('_view_body', [
+                'page' => $page,
+                'revision' => $revision,
+                'canEdit' => $canEdit,
+                'content' => $content,
+            ]) ?>
 
-            <?php WikiContent::end() ?>
-        </div>
+        <?php WikiContent::end() ?>
     </div>
 </div>

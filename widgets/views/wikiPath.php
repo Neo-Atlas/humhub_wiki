@@ -8,7 +8,7 @@
 use humhub\libs\Helpers;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\WikiPage;
-use humhub\widgets\Link;
+use humhub\widgets\bootstrap\Link;
 
 /* @var $page WikiPage */
 /* @var $path WikiPage[]|string[] */
@@ -16,7 +16,7 @@ use humhub\widgets\Link;
 $pathLength = count($path);
 ?>
 <div class="wiki-page-path wiki-page-path-length-<?= $pathLength ?>">
-    <?= Link::to('', Url::toHome($page->content->container))->icon('home')->id('wiki_index') ?>
+    <?= Link::to('', Url::toHome($page->content->container))->icon('home')->cssClass('link-icon-only')->id('wiki_index') ?>
     <span class="wiki-page-path-categories">
     <?php foreach ($path as $i => $categoryPage) : ?>
 

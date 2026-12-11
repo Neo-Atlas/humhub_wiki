@@ -1,6 +1,28 @@
 Changelog
 =========
 
+2.5.5 (February 13, 2026)
+-----------------------
+- Fix #404: `.row` HTML elements without `.container` overflow
+- Fix: Wiki width on large screens
+- Fix #405: Various styling fixes since migration to Bootstrap 5
+- Fix #418: Fix Wiki Page Index on Smaller Screens
+
+2.5.4 (December 12, 2025)
+-------------------------
+- Fix #330: Update module resources path
+- Fix #390: Improved Module Test GitHub Actions
+- Fix #391: Fix embedded videos after confirming consent
+- Fix #393: The "delayed loading" of the wiki Move article tree icon is missing
+- Fix #394: Implemented `module-coding-standards`
+- Fix #397: Fix null params for PHP 8.4
+- Enh #399: Convert swagger docs to OpenAPI 3.0
+- Fix #402: Search Bar submit button border and shadow
+
+2.5.3 (August 25, 2025)
+-----------------------
+- Enh #376: Migration to Bootstrap 5 for HumHub 1.18
+
 2.4.0 (July 11, 2025)
 ---------------------
 - Enh #380: Use content ID in the "Custom Pages" extension

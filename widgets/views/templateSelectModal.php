@@ -1,8 +1,7 @@
 <?php
 
-use humhub\widgets\Button;
-use humhub\widgets\Modal;
-use humhub\widgets\ModalButton;
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\modal\JsModal;
 use yii\helpers\Html;
 use humhub\modules\wiki\helpers\Url;
 use yii\widgets\ActiveForm;
@@ -15,9 +14,9 @@ foreach ($templates as $template) {
 
 ?>
 
-<?= Modal::widget([
+<?= JsModal::widget([
     'id' => 'templateSelectModal',
-    'header' => Yii::t('WikiModule.base','<strong>New page</strong>'),
+    'title' => Yii::t('WikiModule.base','<strong>New page</strong>'),
     'body' => '<div class="text-center">' .Yii::t('WikiModule.base', '<p>Start with an empty page or template<p>') .
                 Button::primary(Yii::t('WikiModule.base', 'Create blank page'))->id('blankPageBtn')->loader(false) .
                 '<div class="d-flex align-items-center my-3">

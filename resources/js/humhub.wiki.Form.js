@@ -139,12 +139,9 @@ humhub.module('wiki.Form', function(module, require, $) {
     }
 
     Form.submit = function () {
-        if ($('#pageeditform-saveasnewrevision').length > 0) {
-            if ($('#pageeditform-revisionlabelenabled').is(':checked')) {
-                $('#revisionLabelModal').modal('show');
-            }
-        }
-        else {
+        if ($('#pageeditform-saveasnewrevision').length && $('#pageeditform-revisionlabelenabled').is(':checked')) {
+            $('#revisionLabelModal').modal('show');
+        } else {
             saveForm();
         }
     };
