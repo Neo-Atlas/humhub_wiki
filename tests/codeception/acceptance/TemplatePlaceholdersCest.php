@@ -3,6 +3,7 @@
 namespace wiki\acceptance;
 
 use humhub\modules\wiki\models\WikiTemplate;
+use PHPUnit\Framework\Assert;
 use wiki\AcceptanceTester;
 
 class TemplatePlaceholdersCest
@@ -26,6 +27,9 @@ class TemplatePlaceholdersCest
         $normal = '#placeholder-table tr[data-type="normal"]';
         $appendable = '#placeholder-table tr[data-type="appendable"]';
         $I->waitForText('Project name', 5, $normal);
+        $I->moveMouseOver($normal . ' td');
+        Assert::assertNotSame('wait', $I->executeJS("return getComputedStyle(document.querySelector('#placeholder-table td')).cursor"));
+        Assert::assertSame('1', $I->executeJS("return getComputedStyle(document.querySelector('#placeholder-table')).opacity"));
         $I->see('Wiki', $normal);
         $I->see('Progress note', $appendable);
         $I->see('Open', $appendable);
