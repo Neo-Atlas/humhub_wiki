@@ -485,7 +485,7 @@ humhub.module('wiki.Form', function(module, require, $) {
         try {
             renderPlaceholderTable();
         } catch (e) {
-            console.warn("Error with rendering placeholderTable");
+            console.warn('Could not render template placeholders', e);
         }
 
         const $container = $('[data-url-append-content]');
@@ -862,6 +862,10 @@ humhub.module('wiki.Form', function(module, require, $) {
 
     function renderPlaceholderTable() {
         const $tbody = $('#placeholder-table tbody');
+        if (!$tbody.length) {
+            return;
+        }
+        const translation = humhub.config.wiki.text;
         $tbody.empty();
 
         const normal = JSON.parse($('#wikitemplate-placeholders').val() || '[]');
