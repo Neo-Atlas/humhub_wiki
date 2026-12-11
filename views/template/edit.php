@@ -93,7 +93,7 @@ $this->title = $model->isNewRecord ? Yii::t('WikiModule.base', 'Create Template'
         <hr>
         <div class="form-group">
             <?= Button::save()->submit() ?>
-            <?= Button::light(Yii::t('WikiModule.base','Cancel'))->link(Url::toWikiTemplateIndex())?>
+            <?= Button::light(Yii::t('WikiModule.base','Cancel'))->link(Url::toWikiTemplateIndex($container))?>
         </div>
         <?php ActiveForm::end(); ?>
     </div>

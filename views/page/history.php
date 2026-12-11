@@ -24,8 +24,6 @@ use yii\helpers\Html;
 
 humhub\modules\wiki\assets\Assets::register($this);
 
-$hideMinorChanges = Yii::$app->getModule('wiki')->settings->contentContainer(Yii::$app->user->identity)->get('hideMinorChanges', false);
-
 if ($isEnabledDiffTool) {
     $this->registerJsConfig([
         'wiki.History' => [
@@ -41,7 +39,7 @@ if ($isEnabledDiffTool) {
         <div class="wiki-headline">
             <div class="wiki-headline-top">
                 <?= WikiPath::widget(['page' => $page]) ?>
-                <?php if ($page->latestRevision->revision_label !== null): ?>
+                <?php if (!Yii::$app->user->isGuest && $page->latestRevision->revision_label !== null): ?>
                     <?= Button::accent($hideMinorChanges ? Yii::t('WikiModule.base', 'Show minor changes') : Yii::t('WikiModule.base', 'Hide minor changes'))
                         ->sm()->link(Url::current(['toggle-hide-minor-changes']))->cssClass('Button-right-align') ?>
                 <?php endif; ?>

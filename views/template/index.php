@@ -20,7 +20,7 @@ Assets::register($this);
             <div class="wiki-headline">
                 <div class="wiki-headline-top">
                     <h1><?= Html::encode($this->title) ?></h1>
-                    <?= Button::primary(Yii::t('WikiModule.base', 'Create Template'))->link(Url::toWikiTemplateCreate())->icon('plus')->sm(); ?>
+                    <?= Button::primary(Yii::t('WikiModule.base', 'Create Template'))->link(Url::toWikiTemplateCreate($container))->icon('plus')->sm(); ?>
                 </div>
             </div>
             <ul class="wiki-template-list">

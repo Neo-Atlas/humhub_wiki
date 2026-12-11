@@ -21,12 +21,7 @@ if (empty($buttons)) {
     $buttons = WikiMenu::LINK_EDIT;
 }
 
-// Get the current module
-$module = Yii::$app->getModule('wiki');                      
-// Get the current user
-$user = Yii::$app->user->identity;
-// Retrieve the current numbering state for this user from the settings
-$numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberingEnabled');
+$numberingEnabled = Yii::$app->getModule('wiki')->settings->user()?->get('wikiNumberingEnabled');
 ?>
 
 <div class="print-header">
@@ -37,10 +32,11 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
     <div class="wiki-headline-top">
         <?= WikiPath::widget(['page' => $page]) ?>
         <div class="toggle-numbering">
-            <!-- Add toggle switch with URL-based parameter for numbering-->
-            <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-accent toggle-numbering">
-                <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
-            </a>
+            <?php if (!Yii::$app->user->isGuest): ?>
+                <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-accent toggle-numbering">
+                    <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
+                </a>
+            <?php endif; ?>
             <?php if ($page->is_appendable) : ?>
                 <?= Button::accent(Yii::t('WikiModule.base', 'Append Content'))->link(Url::toWikiAppend($page))->loader(false)->sm()->cssClass('append-content')->icon('fa-plus'); ?>
             <?php endif; ?>

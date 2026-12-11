@@ -168,14 +168,14 @@ class Url extends \yii\helpers\Url
         return static::to([static::ROUTE_WIKI_GET_TEMPLATE_CONTENT, 'id' => $template->id, 'container' => ContentContainerHelper::getCurrent()]);
     }
 
-    public static function toWikiTemplateIndex()
+    public static function toWikiTemplateIndex(?ContentContainerActiveRecord $container = null)
     {
-        return static::to([static::ROUTE_WIKI_TEMPLATE_INDEX, 'container' => ContentContainerHelper::getCurrent()]);
+        return static::to([static::ROUTE_WIKI_TEMPLATE_INDEX, 'container' => $container ?? ContentContainerHelper::getCurrent()]);
     }
 
-    public static function toWikiTemplateCreate()
+    public static function toWikiTemplateCreate(?ContentContainerActiveRecord $container = null)
     {
-        return static::to([static::ROUTE_WIKI_TEMPLATE_CREATE, 'container' => ContentContainerHelper::getCurrent()]);
+        return static::to([static::ROUTE_WIKI_TEMPLATE_CREATE, 'container' => $container ?? ContentContainerHelper::getCurrent()]);
     }
 
     public static function toWikiTemplateEdit(WikiTemplate $template, ContentContainerActiveRecord $container)

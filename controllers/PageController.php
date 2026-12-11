@@ -307,10 +307,7 @@ class PageController extends BaseController
             throw new HttpException(404, Yii::t('WikiModule.base', 'Page not found.'));
         }
 
-        $module = Yii::$app->getModule('wiki');        
-        $user = Yii::$app->user->identity;
-        $hideMinorChanges = $module->settings->contentContainer($user)->get('hideMinorChanges', FALSE);
-        
+        $hideMinorChanges = Yii::$app->getModule('wiki')->settings->user()?->get('hideMinorChanges', false);
 
         $query = WikiPageRevision::find();
         $query->orderBy('wiki_page_revision.id DESC');
@@ -349,6 +346,7 @@ class PageController extends BaseController
             'homePage' => $this->getHomePage(),
             'contentContainer' => $this->contentContainer,
             'isEnabledDiffTool' => count($revisions) > 1,
+            'hideMinorChanges' => $hideMinorChanges,
         ]);
     }
 
@@ -480,12 +478,8 @@ class PageController extends BaseController
      */
     public function actionToggleNumbering(int $id)
     {   
-        $module = Yii::$app->getModule('wiki');
-        $user = Yii::$app->user->identity;
-        $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberingEnabled');
-
-        $newState = !$numberingEnabled;
-        $module->settings->contentContainer($user)->set('wikiNumberingEnabled', $newState);
+        $settings = Yii::$app->getModule('wiki')->settings->user();
+        $settings?->set('wikiNumberingEnabled', !$settings->get('wikiNumberingEnabled'));
 
         try {        
             $page = $this->getWikiPage($id);
@@ -707,12 +701,8 @@ class PageController extends BaseController
             throw new HttpException(404, 'Wiki page not found!');
         }
 
-        $module = Yii::$app->getModule('wiki');
-        $user = Yii::$app->user->identity;
-        $hideMinorChanges = $module->settings->contentContainer($user)->get('hideMinorChanges', FALSE);
-
-        $newState = !$hideMinorChanges;
-        $module->settings->contentContainer($user)->set('hideMinorChanges', $newState);
+        $settings = Yii::$app->getModule('wiki')->settings->user();
+        $settings?->set('hideMinorChanges', !$settings->get('hideMinorChanges'));
         return $this->redirect(Url::toWikiHistory($page));
     }
 }

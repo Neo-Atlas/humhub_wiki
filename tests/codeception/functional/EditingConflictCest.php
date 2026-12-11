@@ -83,7 +83,7 @@ class PageControllerCest
 
         $I->seeInSource('"success":true');  
         $I->seeInSource('"isEditing":false');
-        $I->seeInSource('"user":null');
+        $I->seeInSource('"user":""');
 
         $I->amOnSpace($space->guid, '/wiki/page/edit', ['id' => $page->id]);
         $I->amOnSpace($space->guid, '/wiki/page/editing-status', ['id' => $page->id]);
@@ -91,7 +91,7 @@ class PageControllerCest
 
         $I->seeInSource('"success":true');
         $I->seeInSource('"isEditing":false');
-        $I->seeInSource('"user":"admin"');
+        $I->seeInSource('"user":"Admin Tester (admin)"');
 
         $I->amOnSpace($space->guid, '/wiki/overview');
         $I->sendAjaxPostRequest(Url::toWikiDelete($page));
@@ -118,7 +118,7 @@ class PageControllerCest
 
         $I->seeInSource('"success":true');  
         $I->seeInSource('"isEditing":false');
-        $I->seeInSource('"user":null');
+        $I->seeInSource('"user":""');
 
     }
 
@@ -136,7 +136,7 @@ class PageControllerCest
 
         $I->seeInSource('"success":true'); 
         $I->seeInSource('"isEditing":true');
-        $I->seeInSource('"user":"admin"');
+        $I->seeInSource('"user":"Admin Tester (admin)"');
 
     }
  
@@ -164,8 +164,8 @@ class PageControllerCest
         $I->seeResponseCodeIs(200);
 
         $I->seeInSource('"success":true');
-        $I->seeInSource('"user":"admin"');
-        $I->seeInSource('"unAuthorizedLogin":false');
+        $I->seeInSource('"conflictingEditing":false');
+        $I->seeRecord(WikiPage::class, ['id' => $page->id, 'is_currently_editing' => 'admin']);
 
     }
 
@@ -182,8 +182,8 @@ class PageControllerCest
         $I->seeResponseCodeIs(200);
 
         $I->seeInSource('"success":true');
-        $I->seeInSource('"user":"admin"');
-        $I->seeInSource('"unAuthorizedLogin":true');
+        $I->seeInSource('"conflictingEditing":true');
+        $I->seeRecord(WikiPage::class, ['id' => $page->id, 'is_currently_editing' => 'admin']);
 
     }
 

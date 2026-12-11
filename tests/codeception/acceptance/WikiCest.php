@@ -80,6 +80,8 @@ class WikiCest
         $I->waitForText('Wiki', 15, '.wiki-content');
         $I->see('First Public Profile Wiki Page', '.wiki-page-list');
         $I->dontSee('First Private Profile Wiki Page', '.wiki-page-list');
+        $I->click('First Public Profile Wiki Page', '.wiki-page-list');
+        $I->waitForText('My First Wiki Profile Public Page!', 15, '.wiki-page-body');
     }
 
     /**
@@ -106,6 +108,8 @@ class WikiCest
         $I->waitForText('Wiki', 15, '.wiki-content');
         $I->see('First Public Space Wiki Page', '.wiki-page-list');
         $I->dontSee('First Private Space Wiki Page', '.wiki-page-list');
+        $I->click('First Public Space Wiki Page', '.wiki-page-list');
+        $I->waitForText('My First Wiki Space Public Page!', 15, '.wiki-page-body');
     }
 
     public function testWikiPageInSpaceMenu(AcceptanceTester $I)
@@ -188,7 +192,7 @@ class WikiCest
         $I->waitForText('Edit page', 15, '.wiki-page-title');
         $I->seeElement('#wikipage-title[disabled]');
         $I->fillField('#wikipagerevision-content .humhub-ui-richtext', 'Updated: Wiki Page for test single permission "Edit pages" without "Administer pages"');
-        $I->click('Save');
+        $I->saveWikiRevision();
         $I->seeSuccess();
         $I->waitForText('Updated: Wiki Page for test single permission', 15, '.wiki-page-body');
     }

@@ -21,12 +21,7 @@ use humhub\modules\wiki\helpers\Url;
 
 Assets::register($this);
 
-// Get the current module
-$module = Yii::$app->getModule('wiki');                    
-// Get the current user
-$user = Yii::$app->user->identity;
-// Retrieve the current numbering state for this user from the settings
-$numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberingEnabled');
+$numberingEnabled = Yii::$app->getModule('wiki')->settings->user()?->get('wikiNumberingEnabled');
 ?>
 <?= $this->render('_view_header', ['page' => $page, 'revision' => $revision, 'displayTitle' => false]) ?>
 

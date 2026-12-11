@@ -54,7 +54,7 @@ class TemplateController extends BaseController
             return $this->redirect(['index', 'container' => $this->contentContainer]);
         }
 
-        return $this->render('edit', ['model' => $model]);
+        return $this->render('edit', ['model' => $model, 'container' => $this->contentContainer]);
     }
 
     /**

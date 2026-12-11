@@ -12,12 +12,14 @@ use humhub\components\Widget;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\modules\wiki\models\HierarchyItem;
 use humhub\modules\wiki\services\HierarchyListService;
+use humhub\modules\wiki\services\OverviewNumbering;
 use Yii;
 
 class PageListItemTitle extends Widget
 {
     public ?HierarchyListService $service = null;
     public ?HierarchyItem $item = null;
+    private ?OverviewNumbering $numbering = null;
 
     /**
      * @var string
@@ -92,11 +94,10 @@ class PageListItemTitle extends Widget
             }
         }
 
-        $module = Yii::$app->getModule('wiki');        
-        $user = Yii::$app->user->identity;
-        $numberingEnabled = $module->settings->contentContainer($user)->get('overviewNumberingEnabled');
-        $editingEnabled = $module->settings->contentContainer($user)->get('wikiTreeEditingEnabled', FALSE);
-        
+        $settings = Yii::$app->getModule('wiki')->settings->user();
+        $numberingEnabled = $settings?->get('overviewNumberingEnabled');
+        $editingEnabled = $settings?->get('wikiTreeEditingEnabled', false);
+
         return $this->render('pageListItemTitle', [
             'service' => $this->service,
             'item' => $this->item,
@@ -105,7 +106,7 @@ class PageListItemTitle extends Widget
             'titleInfo' => $this->titleInfo,
             'url' => $this->service->getWikiUrl($this->item),
             'icon' => $this->icon ?? $icon,
-            'showDrag' => $this->showDrag and $editingEnabled,
+            'showDrag' => $this->showDrag && $editingEnabled,
             'showAddPage' => $this->showAddPage,
             'options' => $this->getOptions(),
             'level' => $this->level,
@@ -114,19 +115,8 @@ class PageListItemTitle extends Widget
     
     public function generateNumbering($level)
     {
-        static $numbering = [];
-
-        if (!isset($numbering[$level])) {
-            $numbering[$level] = 1;
-        } else {
-            $numbering[$level]++;
-        }
-
-        for ($i = $level + 1; $i < count($numbering); $i++) {
-            $numbering[$i] = 0;
-        }
-
-        return implode('.', array_filter($numbering));
+        $this->numbering ??= $this->service->numbering ?? new OverviewNumbering();
+        return $this->numbering->next($level);
     }
 
     public function getOptions(): array

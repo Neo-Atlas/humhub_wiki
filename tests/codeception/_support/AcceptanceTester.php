@@ -34,6 +34,13 @@ class AcceptanceTester extends \AcceptanceTester
      * Define custom actions here
      */
 
+    public function saveWikiRevision()
+    {
+        $this->click('Save');
+        $this->waitForElementVisible('#revisionLabelModal');
+        $this->click('Increment revision', '#revisionLabelModal');
+    }
+
     public function enableWikiOnProfile()
     {
         $this->amOnRoute(['/user/account/edit-modules']);
@@ -111,12 +118,12 @@ class AcceptanceTester extends \AcceptanceTester
         $this->click('First Sub Page');
 
         $this->waitForText('My Sub Page', 15, '.wiki-content');
-        $this->click('Edit');
+        $this->click('Edit', '.wiki-menu');
         $this->waitForElementVisible('#wiki-page-edit');
         $this->jsClick('.form-collapsible-fields-label.collapsed label');
         $this->waitForElementVisible('[for="wikipage-is_home"]');
         $this->click('[for="wikipage-is_home"]');
-        $this->click('Save');
+        $this->saveWikiRevision();
         $this->seeSuccess();
 
         $this->waitForElementVisible('.wiki-menu');
@@ -160,10 +167,10 @@ class AcceptanceTester extends \AcceptanceTester
         $this->waitForText('My Sub Page');
          */
 
-        $this->click('Edit');
+        $this->click('Edit', '.wiki-menu');
         $this->waitForElementVisible('#wiki-page-edit');
         $this->fillField('#wikipagerevision-content .humhub-ui-richtext', '# My Sub Page Updated!');
-        $this->click('Save');
+        $this->saveWikiRevision();
         $this->seeSuccess();
 
         $this->jsClick('.wiki-menu .dropdown-toggle');
@@ -272,7 +279,7 @@ class AcceptanceTester extends \AcceptanceTester
         $this->wait(1);
         $this->click('[for="wikipage-is_container_menu"]');
         $this->fillField('#wikipage-container_menu_order', 100);
-        $this->click('Save');
+        $this->saveWikiRevision();
 
         $this->waitForText($wikiPageTitle, 10, $sidebarSelector);
     }

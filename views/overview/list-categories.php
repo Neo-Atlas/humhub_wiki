@@ -30,9 +30,9 @@ if (Helper::isEnterpriseTheme()) {
 }
 
 $settings = new DefaultSettings(['contentContainer' => $contentContainer]);
-$userSettings = Yii::$app->getModule('wiki')->settings->contentContainer(Yii::$app->user->identity);
-$numberingEnabled = $userSettings->get('overviewNumberingEnabled');
-$editingEnabled = $userSettings->get('wikiTreeEditingEnabled', false);
+$userSettings = Yii::$app->getModule('wiki')->settings->user();
+$numberingEnabled = $userSettings?->get('overviewNumberingEnabled');
+$editingEnabled = $userSettings?->get('wikiTreeEditingEnabled', false);
 ?>
 <div class="panel panel-default">
     <div class="panel-body">
@@ -43,31 +43,33 @@ $editingEnabled = $userSettings->get('wikiTreeEditingEnabled', false);
             <div class="wiki-page-content-header-actions">
                 <?= Button::accent(Yii::t('WikiModule.base', 'Last edited'))->sm()->link(Url::toLastEdited($contentContainer))->cssClass(Helper::isEnterpriseTheme() ? 'd-lg-none' : '') ?>
                 <?= Button::accent($createPageTitle)->icon('fa-plus')->sm()->link(Url::toWikiCreate($contentContainer))->visible($canCreate) ?>
-                <span class="dropdown">
-                    <button id="wiki-overview-options" type="button" class="btn btn-accent btn-sm dropdown-toggle"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fa fa-cog"></i> <?= Yii::t('WikiModule.base', 'Options') ?>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="wiki-overview-options">
-                        <li>
-                            <a class="dropdown-item toggle-numbering" href="<?= Url::current(['toggle-numbering']) ?>">
-                                <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
-                            </a>
-                        </li>
-                        <?php if ($contentContainer->can(AdministerPages::class)): ?>
+                <?php if ($userSettings !== null): ?>
+                    <span class="dropdown">
+                        <button id="wiki-overview-options" type="button" class="btn btn-accent btn-sm dropdown-toggle"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-cog"></i> <?= Yii::t('WikiModule.base', 'Options') ?>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="wiki-overview-options">
                             <li>
-                                <a class="dropdown-item toggle-editing" href="<?= Url::current(['toggle-wiki-tree-editing']) ?>">
-                                    <?= $editingEnabled ? Yii::t('WikiModule.base', 'Disable wiki tree editing') : Yii::t('WikiModule.base', 'Enable wiki tree editing') ?>
+                                <a class="dropdown-item toggle-numbering" href="<?= Url::current(['toggle-numbering']) ?>">
+                                    <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
                                 </a>
                             </li>
-                        <?php endif; ?>
-                        <li>
-                            <a class="dropdown-item manage-template" href="<?= Url::toWikiTemplateIndex() ?>">
-                                <?= Yii::t('WikiModule.base', 'Manage Templates') ?>
-                            </a>
-                        </li>
-                    </ul>
-                </span>
+                            <?php if ($contentContainer->can(AdministerPages::class)): ?>
+                                <li>
+                                    <a class="dropdown-item toggle-editing" href="<?= Url::current(['toggle-wiki-tree-editing']) ?>">
+                                        <?= $editingEnabled ? Yii::t('WikiModule.base', 'Disable wiki tree editing') : Yii::t('WikiModule.base', 'Enable wiki tree editing') ?>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+                            <li>
+                                <a class="dropdown-item manage-template" href="<?= Url::toWikiTemplateIndex($contentContainer) ?>">
+                                    <?= Yii::t('WikiModule.base', 'Manage Templates') ?>
+                                </a>
+                            </li>
+                        </ul>
+                    </span>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -2,89 +2,75 @@
 
 namespace wiki\functional;
 
-use humhub\modules\wiki\models\WikiTemplate;
-use Codeception\Util\Locator;
-use humhub\libs\BasePermission;
 use humhub\modules\space\models\Space;
-use humhub\modules\wiki\helpers\Url;
-use humhub\modules\wiki\permissions\AdministerPages;
-use humhub\modules\wiki\permissions\CreatePage;
-use humhub\modules\wiki\permissions\EditPages;
-use humhub\modules\wiki\permissions\ViewHistory;
-use humhub\modules\wiki\models\WikiPage;
-use humhub\modules\wiki\models\WikiPageRevision;
-use wiki\FunctionalPermissionTest;
+use humhub\modules\wiki\models\WikiTemplate;
+use PHPUnit\Framework\Assert;
 use wiki\FunctionalTester;
-use Codeception\Test\Unit;
-use Yii;
-use yii\web\Response;
 
 class TemplateCrudCest
 {
+    private Space $space;
+
+    public function _before(FunctionalTester $I)
+    {
+        $this->space = $I->loginBySpaceUserGroup(Space::USERGROUP_ADMIN);
+        $I->enableModule($this->space->guid, 'wiki');
+    }
 
     public function testCreateTemplate(FunctionalTester $I)
     {
-        $I->wantTo('Check creation of a new template');
-        $space = $I->loginBySpaceUserGroup(Space::USERGROUP_ADMIN);
-        $I->enableModule($space->guid, 'wiki');
-        
-        $I->amOnSpace($space->guid, '/wiki/template/index');
+        $I->amOnSpace($this->space->guid, '/wiki/template/index');
         $I->see('Manage Templates');
-
         $I->click('Create Template');
         $I->fillField('WikiTemplate[title]', 'First Template');
         $I->fillField('WikiTemplate[content]', 'Content of First Template');
         $I->click('Save');
         $I->see('Manage Templates');
-        $I->see('First Template');
+        $I->see('First Template', '.wiki-template-list');
     }
 
     public function testEditTemplate(FunctionalTester $I)
     {
-        $I->wantTo('Check editing of a template');
-        $space = $I->loginBySpaceUserGroup(Space::USERGROUP_ADMIN);
-        $I->enableModule($space->guid, 'wiki');
-        $I->amOnSpace($space->guid, '/wiki/template/index');
-        $I->see('First Template');
+        $template = $this->createTemplate();
+        $I->amOnSpace($this->space->guid, '/wiki/template/index');
         $I->click('a.edit-template');
         $I->fillField('WikiTemplate[title]', 'Edited First Template');
-        $content ='This is  test content
-        it is edited';
-        $I->fillField('WikiTemplate[content]', $content);
+        $I->fillField('WikiTemplate[content]', 'Edited content');
         $I->click('Save');
-        $I->see('Manage Templates');
-        $I->see('Edited First Template');
+        $I->see('Edited First Template', '.wiki-template-list');
+        $I->seeRecord(WikiTemplate::class, ['id' => $template->id, 'content' => 'Edited content']);
     }
 
     public function testGetTemplateContentApi(FunctionalTester $I)
     {
-        $I->wantTo('Get template content via JSON endpoint and verify response structure');
-
-        $space = $I->loginBySpaceUserGroup(Space::USERGROUP_ADMIN);
-        $I->enableModule($space->guid, 'wiki');
-
-        $template = WikiTemplate::find()
-            ->where(['title' => 'Edited First Template'])
-            ->one();
-
-        $I->amOnSpace($space->guid, '/wiki/template/get-template-content', ['id' => $template->id]);
+        $template = $this->createTemplate();
+        $I->amOnSpace($this->space->guid, '/wiki/template/get-template-content', ['id' => $template->id]);
         $I->seeResponseCodeIs(200);
-
-        $I->seeInSource('"success":true');  
-        $I->seeInSource('"content":"This is  test content\n        it is edited"');
-
+        $response = json_decode($I->grabPageSource(), true, flags: JSON_THROW_ON_ERROR);
+        Assert::assertTrue($response['success']);
+        Assert::assertSame($template->content, $response['content']);
     }
 
     public function testDeleteTemplate(FunctionalTester $I)
     {
-        $I->wantTo('Check deletion of a template');
-        $space = $I->loginBySpaceUserGroup(Space::USERGROUP_ADMIN);
-        $I->enableModule($space->guid, 'wiki');
-        
-        $I->amOnSpace($space->guid, '/wiki/template/index');
-        $I->see('Edited First Template');
+        $template = $this->createTemplate();
+        $I->amOnSpace($this->space->guid, '/wiki/template/index');
+        $I->see($template->title, '.wiki-template-list');
         $I->click('a.delete-template');
-        $I->dontsee('Edited First Template');
+        $I->see('Manage Templates');
+        $I->dontSee($template->title, '.wiki-template-list');
+        $I->dontSeeRecord(WikiTemplate::class, ['id' => $template->id]);
     }
 
+    private function createTemplate(): WikiTemplate
+    {
+        $template = new WikiTemplate([
+            'contentcontainer_id' => $this->space->contentcontainer_id,
+            'title' => 'First Template',
+            'content' => "First line\nSecond line",
+        ]);
+        Assert::assertTrue($template->save());
+
+        return $template;
+    }
 }

@@ -24,9 +24,11 @@ class HierarchyListService
     private array $items = [];
 
     private readonly ?int $currentItemId;
+    public readonly OverviewNumbering $numbering;
 
     public function __construct(private readonly ContentContainerActiveRecord $container)
     {
+        $this->numbering = new OverviewNumbering();
         $query = WikiPage::find()
             ->select([
                 WikiPage::tableName() . '.id',
