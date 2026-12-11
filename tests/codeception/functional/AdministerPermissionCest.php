@@ -40,6 +40,7 @@ class AdministerPermissionCest extends FunctionalPermissionTest
 
         $I->loginBySpaceUserGroup(Space::USERGROUP_MEMBER, '/wiki/overview');
 
+        $I->click('a.toggle-editing');
         $I->seeElement('.drag-icon');
         $I->dontSeeCategory('Admin Category');
 
@@ -67,6 +68,7 @@ class AdministerPermissionCest extends FunctionalPermissionTest
 
         $I->loginBySpaceUserGroup(Space::USERGROUP_MEMBER, '/wiki/overview');
 
+        $I->click('a.toggle-editing');
         $I->seeElement('.drag-icon');
         $I->dontSeeCategory('Pages without category');
 

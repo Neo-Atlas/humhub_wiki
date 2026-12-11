@@ -5,15 +5,15 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\libs\Html;
+use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\DefaultSettings;
 use humhub\modules\wiki\widgets\CategoryListView;
 use humhub\modules\wiki\widgets\WikiContent;
 use humhub\modules\wiki\widgets\WikiSearchForm;
-use humhub\widgets\Button;
-use humhub\widgets\Link;
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\bootstrap\Link;
 
 /* @var $options array */
 /* @var $contentContainer ContentContainerActiveRecord */
@@ -26,17 +26,23 @@ $settings = new DefaultSettings(['contentContainer' => $contentContainer]);
 <div class="panel panel-default">
     <div class="panel-body">
         <?php WikiContent::begin(['cssClass' => 'wiki-page-content']) ?>
-        <div class="wiki-page-content-header">
-            <h3><?= Link::to(Html::encode($settings->module_label), Url::toLastEdited($contentContainer)) ?></h3>
-            <?= Button::info()->icon('fa-plus')->link(Url::toWikiCreate($contentContainer))->cssClass('btn-add-page')->sm() ?>
+        <div class="wiki-page-content-header clearfix">
+            <div class="d-flex align-items-end gap-3 py-2">
+                <h3 class="m-0 p-0"><?= Link::to($settings->module_label, Url::toLastEdited($contentContainer)) ?></h3>
+                <?= Button::accent()
+                    ->icon('plus')
+                    ->options(['aria-label' => Yii::t('WikiModule.base', 'Create page')])
+                    ->link(Url::toWikiCreate($contentContainer))
+                    ->cssClass('btn-add-page my-1')
+                    ->sm() ?>
+            </div>
             <?= WikiSearchForm::widget(['contentContainer' => $contentContainer]) ?>
             <div class="wiki-page-content-header-actions">
-                <?= Button::info(Yii::t('WikiModule.base', 'Last edited'))->sm()->link(Url::toLastEdited($contentContainer))->cssClass('hidden-lg') ?>
+                <?= Button::accent(Yii::t('WikiModule.base', 'Last edited'))->sm()->link(Url::toLastEdited($contentContainer))->cssClass('d-lg-none') ?>
                 <?php if ($canCreate) : ?>
-                    <?= Button::info(Yii::t('WikiModule.base', 'Create page'))->icon('fa-plus')->link(Url::toWikiCreate($contentContainer))->cssClass('hidden-lg')->sm() ?>
+                    <?= Button::accent(Yii::t('WikiModule.base', 'Create page'))->icon('fa-plus')->link(Url::toWikiCreate($contentContainer))->cssClass('d-lg-none')->sm() ?>
                 <?php endif; ?>
             </div>
-            <div class="clearfix"></div>
         </div>
 
         <?= CategoryListView::widget(['contentContainer' => $contentContainer]) ?>

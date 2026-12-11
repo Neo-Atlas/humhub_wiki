@@ -4,8 +4,11 @@ humhub.module('wiki', function(module, require, $) {
     var view = require('ui.view');
     var client = require('client');
     var loader = require('ui.loader');
+    var modal = require('ui.modal');
 
     var stickyElementSettings = [];
+    var pollingInterval = 5000;
+    var pollingTimer = null;
 
     var registerStickyElement = function($node, $trigger, condition) {
         stickyElementSettings.push({$node: $node, $trigger: $trigger, condition: condition});
@@ -50,6 +53,7 @@ humhub.module('wiki', function(module, require, $) {
                 call: () => $(window).width() < 768
             });
         }
+        startPolling();
     };
 
     Content.prototype.loader = function (show) {
@@ -87,6 +91,11 @@ humhub.module('wiki', function(module, require, $) {
             content.loader(false);
         });
     }
+
+    Content.prototype.insertTemplate = function(evt) {
+        evt.preventDefault();
+        $('#templateSelectModal').modal('show');
+    };
 
     var toAnchor = function(anchor) {
         var $anchor = $('#'+$.escapeSelector(anchor.substr(1, anchor.length)));
@@ -126,13 +135,68 @@ humhub.module('wiki', function(module, require, $) {
         event.off('humhub:content:afterMove.wiki');
     };
 
+    var confirmEditing = function(evt) {
+        var editUrl = evt.$trigger.data('action-click-url');
+        client.redirect(editUrl);
+    };
+
+    function pollEditingStatus() {
+        if (document.querySelector('[data-url-editing-status]') == null) {
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+            }
+            return;
+        }
+        var url = document.querySelector('[data-url-editing-status]').getAttribute('data-url-editing-status');
+
+        client.get(url).then(function(response) {
+            if (response.success && response.isEditing) {
+                openEditingDialog(response.body);
+            } else {
+                closeEditingDialog();
+            }
+        }).catch(function(e) {
+            module.log.error(e, true);
+        });
+    }
+
+    function openEditingDialog(body) {
+        var button = document.querySelector('[data-url-editing-status]');
+        button.setAttribute('data-action-confirm', body);
+        var append_button = document.querySelector('.append-content');
+        if (append_button!= null) {
+            append_button.style.display = 'none';
+        }
+    }
+
+    function closeEditingDialog() {
+        var button = document.querySelector('[data-url-editing-status]');
+        if (button.getAttribute('data-action-confirm') != null) {
+            button.removeAttribute('data-action-confirm');
+            client.reload();
+        }
+        var append_button = document.querySelector('.append-content');
+        if (append_button!= null) {
+            append_button.style.display = 'inline-block';
+        }
+    }
+
+    function startPolling() {
+        if (pollingTimer) {
+            clearInterval(pollingTimer);
+        }
+        pollingTimer = setInterval(pollEditingStatus, pollingInterval);
+    }
+
     module.export({
         Content: Content,
         toAnchor: toAnchor,
         revertRevision: revertRevision,
         actionDelete: actionDelete,
         registerStickyElement: registerStickyElement,
-        unload: unload
+        unload: unload,
+        confirmEditing: confirmEditing,
+        startPolling: startPolling,
     })
 });
 
@@ -158,10 +222,24 @@ humhub.module('wiki.Page', function (module, require, $) {
             that.buildIndex();
             that.initAnchor();
             that.initHeaderEditIcons();
+            that.buildSortableTable();
         });
     };
 
+    function updatePrintTime() {
+        const now = new Date();
+        const formatted = now.toLocaleString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('print-time').textContent = formatted;
+    }
+
     Page.print = function () {
+        updatePrintTime();
         window.print();
     }
 
@@ -185,8 +263,11 @@ humhub.module('wiki.Page', function (module, require, $) {
 
         // Wrap header + content below(before next header) into a block,
         // in order to make the header-edit-link visible only on hover the block
-        this.$.html(this.$.html().replace(/(<h([1-3]).*?>.+?<\/h\2>([\s\S]*?(?=<h[1-3]|$)))/ig,
-            '<div class="wiki-page-header-wrapper">$1</div>'));
+        this.$.find('h1, h2, h3').each(function () {
+            if (!$(this).parent().hasClass('wiki-page-header-wrapper')) {
+                $(this).nextUntil('h1, h2, h3').addBack().wrapAll('<div class="wiki-page-header-wrapper"></div>');
+            }
+        });
 
         this.$.find('h1,h2,h3').each(function () {
             const anchor = $(this).find('a.header-anchor');
@@ -202,7 +283,7 @@ humhub.module('wiki.Page', function (module, require, $) {
     Page.prototype.buildIndex = function () {
         var $list = $('<ul class="nav nav-pills nav-stacked">');
 
-        var $listHeader = $('<li><a href="#">' + wikiView.text('pageindex') + '</li></a>').on('click', function (evt) {
+        var $listHeader = $('<li class="nav-item"><a href="#" class="nav-link">' + wikiView.text('pageindex') + '</li></a>').on('click', function (evt) {
             evt.preventDefault();
             var $siblings = $(this).siblings(':not(.nav-divider)');
             if ($siblings.first().is(':visible')) {
@@ -262,7 +343,7 @@ humhub.module('wiki.Page', function (module, require, $) {
 
             var $li = $('<li>');
 
-            var cssClass = 'wiki-page-index-section wiki-page-index-section-level' + currentHeaderLevel;
+            var cssClass = 'nav-item wiki-page-index-section wiki-page-index-section-level' + currentHeaderLevel;
 
             $li.addClass(cssClass);
 
@@ -272,6 +353,11 @@ humhub.module('wiki.Page', function (module, require, $) {
             });
             $li.append($anchor);
             $list.append($li);
+
+            // Added numbering to content
+            if(document.querySelector('.numbered') !== null){
+                $(this).prepend('<span class="wiki-header-numbering">' + numberString + '. </span>');
+            }
         });
 
         if (hasHeadLine) {
@@ -303,6 +389,74 @@ humhub.module('wiki.Page', function (module, require, $) {
         }, 100);
     }
 
+    Page.prototype.buildSortableTable = function () {
+        const pagePath = window.location.pathname;
+
+        document.querySelectorAll('.wiki-page-body table').forEach(function(table, tableIndex) {
+            const storageKey = `${pagePath}::table-${tableIndex}`;
+            const firstRow = table.querySelector('tr');
+            if (firstRow == null) return;
+
+            const ths = firstRow.querySelectorAll('th');
+
+            let restoreSort = null;
+
+            ths.forEach((headerCell, colIndex) => {
+                headerCell.style.cursor = 'pointer';
+
+                const sortHandler = function () {
+                    const rows = Array.from(table.querySelectorAll('tr')).slice(1);
+                    const isAsc = headerCell.classList.contains('sort-asc');
+
+                    rows.sort((a, b) => {
+                        const aText = a.children[colIndex]?.innerText.trim() || '';
+                        const bText = b.children[colIndex]?.innerText.trim() || '';
+
+                        const aNormalized = aText.replace(',', '.');
+                        const bNormalized = bText.replace(',', '.');
+
+                        const aNum = parseFloat(aNormalized.replace('-', ''));
+                        const bNum = parseFloat(bNormalized.replace('-', ''));
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return isAsc ? aNum - bNum : bNum - aNum;
+                        }
+
+                        return isAsc
+                            ? aText.localeCompare(bText)
+                            : bText.localeCompare(aText);
+                    });
+
+
+
+                    ths.forEach(th => th.classList.remove('sort-asc', 'sort-desc'));
+                    headerCell.classList.add(isAsc ? 'sort-desc' : 'sort-asc');
+
+                    const tbody = table.querySelector('tbody');
+                    rows.forEach(row => tbody.appendChild(row));
+
+                    const sortState = {
+                        column: colIndex,
+                        direction: isAsc ? 'desc' : 'asc'
+                    };
+                    localStorage.setItem(storageKey, JSON.stringify(sortState));
+                };
+
+                headerCell.addEventListener('click', sortHandler);
+
+                const savedSort = localStorage.getItem(storageKey);
+                if (savedSort != null) {
+                    const { column, direction } = JSON.parse(savedSort);
+                    if (colIndex === column) {
+                        headerCell.classList.add(direction === 'asc' ? 'sort-desc' : 'sort-asc');
+                        restoreSort = sortHandler;
+                    }
+                }
+            });
+
+            if (restoreSort != null) restoreSort();
+        });
+    };
+
     module.export = Page;
 });
 
@@ -310,6 +464,12 @@ humhub.module('wiki.Form', function(module, require, $) {
     var Widget = require('ui.widget').Widget;
     var wikiView = require('wiki');
     var additions = require('ui.additions');
+    var client = require('client');
+    var modal = require('ui.modal');
+
+    var editPollingInterval = 5000;
+    var editPollingTimer = null;
+    var editStatusPollingInterval = 5000; // or another value in ms
 
     /**
      * This widget represents the wiki form
@@ -322,6 +482,44 @@ humhub.module('wiki.Form', function(module, require, $) {
             wikiView.registerStickyElement(that.getRichtextMenu(), that.getRichtext());
         });
 
+        try {
+            renderPlaceholderTable();
+        } catch (e) {
+            console.warn('Could not render template placeholders', e);
+        }
+
+        const $container = $('[data-url-append-content]');
+        const appendUrl = $container.data('url-append-content');
+
+        if (appendUrl != null) {
+            client.get(appendUrl).then(function (response) {
+                let placeholders = [];
+    
+                try {
+                    placeholders = response.placeholders ? JSON.parse(response.placeholders) : [];
+                } catch (parseError) {
+                    console.error('Failed to parse placeholders JSON:', parseError);
+                    placeholders = [];
+                }
+
+                if (placeholders.length > 0) {
+                    renderAppendablePlaceholderForm(response);
+                } else {
+                    let content = response.content;
+                    const user = response.user;
+                    const specialPlaceholders = applySpecialPlaceholders(content, "", user);
+                    const editedcontent = specialPlaceholders.content;
+    
+                    const editorWidget = Widget.instance('#pageappendform-content');
+                    if (editorWidget != null) {
+                        insertContentIntoEditor(editorWidget, editedcontent);
+                    }
+                }
+            }).catch(err => {
+                console.error('Failed to fetch appendable content:', err);
+            });
+        }
+
         that.$.find('div.checkbox').each(function() {
             var $this = $(this);
             var $checkbox = $this.find('[type=checkbox][title]');
@@ -331,6 +529,14 @@ humhub.module('wiki.Form', function(module, require, $) {
             }
 
             additions.apply($this, 'tooltip');
+        });
+
+        $('#wikitemplate-is_appendable').on('change', function () {
+            if ($(this).is(':checked')) {
+                $('#appendable-content-wrapper').show();
+            } else {
+                $('#appendable-content-wrapper').hide();
+            }
         });
 
         if(that.options.isCategory) {
@@ -347,6 +553,12 @@ humhub.module('wiki.Form', function(module, require, $) {
                 }
             });
         }
+        checkValidUser();
+        startEditPolling();
+        setInterval(pollEditingStatus, editStatusPollingInterval);
+        pollEditingStatus();
+        const editorWidget = Widget.instance('#wikipagerevision-content');
+        requireTemplate(editorWidget);
     };
 
     Form.prototype.getRichtextMenu = function() {
@@ -382,10 +594,425 @@ humhub.module('wiki.Form', function(module, require, $) {
         }, 500);
     };
 
+    Form.prototype.openUrlLink = function(evt) {
+        var form = this.$;
+        form.attr('action', evt.$trigger.data('action-click-url'))
+            .submit();
+    }
+
     Form.submit = function () {
-        $('form[data-ui-widget="wiki.Form"]').submit();
+        if ($('#pageeditform-saveasnewrevision').length && $('#pageeditform-revisionlabelenabled').is(':checked')) {
+            $('#revisionLabelModal').modal('show');
+        } else {
+            saveForm();
+        }
     };
 
+    Form.revisionLabelIncrement = function() {
+        $('#pageeditform-saveasnewrevision').val(1);
+        saveForm();
+    }
+
+    Form.revisionLabelNoIncrement = function() {
+        $('#pageeditform-saveasnewrevision').val(0);
+        saveForm();
+    }
+
+    function saveForm() {
+        if (editPollingTimer) {
+            clearInterval(editPollingTimer);
+        }
+        $('form[data-ui-widget="wiki.Form"]').submit();
+    }
+
+    function pollTimerEditingStatus() {
+        if (document.querySelector('[data-url-editing-timer-update]') == null) {
+            if (editPollingTimer) {
+                clearInterval(editPollingTimer);
+            }
+            return;
+        }
+        var url = document.querySelector('[data-url-editing-timer-update]').getAttribute('data-url-editing-timer-update');
+
+        client.get(url).then(function(response) {
+        }).catch(function(e) {
+            module.log.error(e, true);
+        });
+    }
+
+    function startEditPolling() {
+        if (editPollingTimer) {
+            clearInterval(editPollingTimer);
+        }
+        editPollingTimer = setInterval(pollTimerEditingStatus, editPollingInterval);
+    }
+
+    function checkValidUser() {
+        if(document.querySelector('[data-url-editing-timer-update]') != null)
+        {
+            var url = document.querySelector('[data-url-editing-timer-update]').getAttribute('data-url-editing-timer-update');
+            client.get(url).then(function(response) {
+                if(response.success&&response.conflictingEditing) {
+                    var options = {
+                        'header': response.header,
+                        'body': response.body,
+                        'confirmText': response.confirmText,
+                        'cancelText' : response.cancelText,
+                    };
+
+                    modal.confirm(options).then(function ($confirmed) {
+                        if ($confirmed) {
+                            client.redirect(response.url);
+                        }
+                    });
+                }
+            }).catch(function(e) {
+                module.log.error(e, true);
+            })
+        }
+    }
+
+    function insertContentIntoEditor(editorWidget, content) {
+        currentContent = editorWidget.editor.serialize();
+        if (editorWidget.editor.isEmpty() == true){
+            editorWidget.editor.init(content);
+        }
+        else {
+            editorWidget.editor.init(currentContent + '\n \n' + content);
+        }
+    }
+
+    function requireTemplate(editorWidget) {
+        
+        $('#useTemplateBtn').off('click').on('click', function (e) {
+            e.preventDefault();
+            const $selected = $('#templateSelectDropdown option:selected');
+            const fetchUrl = $selected.data('url');
+        
+            if (fetchUrl == null) {
+                alert('Please select a template');
+                return;
+            }
+        
+            $.get(fetchUrl, function (response) {
+                if (response.success) {
+                    let content = response.content;
+                    const titleTemplate = response.title;
+                    const placeholders = response.placeholders? JSON.parse(response.placeholders): [];
+                    const is_appendable = response.is_appendable;
+                    const appendable_content = response.appendable_content;
+                    const appendable_content_placeholder = response.appendable_content_placeholder;
+                    const user = response.user;
+            
+                    if (placeholders.length > 0) {
+                        let formHtml = '';
+                        placeholders.forEach(ph => {
+                            formHtml += `
+                                <div class="form-group mb-2">
+                                    <label>${ph.description + ' (' + ph.key + ')'}</label>
+                                    <input class="form-control" name="${ph.key}" value="${ph.default || ''}" required />
+                                </div>`;
+                        });
+                        $('#placeholderFormFields').html(formHtml);
+                        $('#templateSelectModal').modal('hide');
+                        $('#placeholderModal').modal('show');
+            
+                        $('#templatePlaceholderForm').on('submit', function (e) {
+                            e.preventDefault();
+            
+                            let filledContent = content;
+                            let filledTitle = titleTemplate;
+                            const specialPlaceholders = applySpecialPlaceholders(filledContent, filledTitle, user);
+                            const formData = $(this).serializeArray();
+                            filledContent = replacePlaceholders(specialPlaceholders.content, formData);
+                            filledTitle = replacePlaceholders(specialPlaceholders.title, formData);
+
+                            const $titleInput = $('#wikipage-title');
+                            if ($titleInput.length != null) {
+                                $titleInput.val(filledTitle);
+                            }
+                            insertContentIntoEditor(editorWidget, filledContent);
+                            addAppendableContent(is_appendable, appendable_content, appendable_content_placeholder);
+                            $('#templateSelectModal .modal-body').empty();
+                            $('#placeholderModal').modal('hide');
+                        });
+                    } else {
+                        const specialPlaceholders = applySpecialPlaceholders(response.content, response.title, response.user);
+                        let filledContent = specialPlaceholders.content;
+                        let filledTitle = specialPlaceholders.title;
+                        const $titleInput = $('#wikipage-title');
+                        if ($titleInput.length != null) {
+                            $titleInput.val(filledTitle);
+                        }
+                        insertContentIntoEditor(editorWidget, filledContent);
+                        addAppendableContent(is_appendable, appendable_content, appendable_content_placeholder);
+                        $('#templateSelectModal .modal-body').empty();
+                        $('#templateSelectModal').modal('hide');
+                    }
+                } else {
+                    alert(response.message || 'Failed to fetch template.');
+                }
+            });
+        });
+        
+        $('#blankPageBtn').off('click').on('click', function() {
+            $('#templateSelectModal .modal-body').empty();
+            $('#templateSelectModal').modal('hide');
+        });
+
+        if(document.querySelector('.ProseMirror .placeholder') != null) {
+            $('#templateSelectModal').modal('show');
+        }else {
+            $('#templateSelectModal .modal-body').empty();
+        }
+    }
+
+    function applySpecialPlaceholders(content, title, user) {
+        const now = new Date();
+    
+        const formatDate = (format) => {
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+    
+            switch (format) {
+                case 'YYYY-MM-DD':
+                    return `${yyyy}-${mm}-${dd}`;
+                case 'DD.MM.YYYY':
+                    return `${dd}.${mm}.${yyyy}`;
+                default:
+                    return '';
+            }
+        };
+    
+        content = content.replace(/{{\s*today\s+YYYY-MM-DD\s*}}/gi, formatDate('YYYY-MM-DD'));
+        title = title.replace(/{{\s*today\s+YYYY-MM-DD\s*}}/gi, formatDate('YYYY-MM-DD'));
+    
+        content = content.replace(/{{\s*today\s+DD\.MM\.YYYY\s*}}/gi, formatDate('DD.MM.YYYY'));
+        title = title.replace(/{{\s*today\s+DD\.MM\.YYYY\s*}}/gi, formatDate('DD.MM.YYYY'));
+        
+        content = content.replace(/{{\s*author\s*}}/gi, `[${user.displayName}](mention:${user.guid} "/u/${user.username}/")`);
+        title = title.replace(/{{\s*author\s*}}/gi, user.displayName);
+        return { content, title };
+    }
+    
+
+    Form.prototype.addPlaceholder = function() {
+        var translation = humhub.config.wiki.text;
+        const placeholderFormHtml = `<form id="newPlaceholderForm">
+                                    <div class="form-group">
+                                        <label>`+ translation.name + ` *</label>
+                                        <input class="form-control" name="key" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>`+ translation.description + `</label>
+                                        <input class="form-control" name="description" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>`+ translation.default+ `</label>
+                                        <input class="form-control" name="default" />
+                                    </div>
+                                    <div class="form-check my-2">
+                                        <input type="checkbox" class="form-check-input" id="isAppendable" name="isAppendable">
+                                        <label class="form-check-label" for="isAppendable">`+ translation.appendableContent+`</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">`+ translation.add +`</button>
+                                </form>`;
+
+        $('#addPlaceholderModal').modal('show');
+
+        $('#newPlaceholderFormContainer').html(placeholderFormHtml);
+
+        $('#newPlaceholderForm').on('submit', function (e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(this).entries());
+        
+            if (data.key == null) {
+                alert('Name is required');
+                return;
+            }
+
+            const isAppendable = !!data.isAppendable;
+            const fieldId = isAppendable ? '#wikitemplate-appendable_content_placeholder' : '#wikitemplate-placeholders';
+        
+            let placeholders = [];
+            try {
+                placeholders = JSON.parse($(fieldId).val() || '[]');
+            } catch (e) {
+                console.warn('Invalid placeholder data');
+            }
+        
+            if (placeholders.some(ph => ph.key.toLowerCase() === data.key.toLowerCase())) {
+                alert('A placeholder with this name already exists.');
+                return;
+            }
+        
+            placeholders.push({
+                key: data.key.trim(),
+                description: data.description?.trim() || '',
+                default: data.default?.trim() || '',
+                type: isAppendable ? 'appendable' : 'normal'
+            });
+            
+            $(fieldId).val(JSON.stringify(placeholders));
+            renderPlaceholderTable();
+            $('#addPlaceholderModal').modal('hide');
+        });
+    };
+
+    function renderPlaceholderTable() {
+        const $tbody = $('#placeholder-table tbody');
+        if (!$tbody.length) {
+            return;
+        }
+        const translation = humhub.config.wiki.text;
+        $tbody.empty();
+
+        const normal = JSON.parse($('#wikitemplate-placeholders').val() || '[]');
+        const appendable = JSON.parse($('#wikitemplate-appendable_content_placeholder').val() || '[]');
+    
+        normal.forEach((ph, index) => {
+            $tbody.append(`
+                <tr data-index="${index}" data-type="normal">
+                    <td class="text-center">${escapeHtml(ph.key)}</td>
+                    <td class="text-start">
+                        <span class="placeholder-description">${escapeHtml(ph.description)}</span>
+                    </td>
+                    <td class="text-center">${escapeHtml(ph.default)}</td>
+                    <td class="text-center">${translation.normal}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-danger remove-placeholder">Delete</button>
+                    </td>
+                </tr>
+            `);
+        });
+
+        appendable.forEach((ph, index) => {
+            $tbody.append(`
+                <tr data-index="${index}" data-type="appendable">
+                    <td class="text-center">${escapeHtml(ph.key)}</td>
+                    <td class="text-start">
+                        <span class="placeholder-description">${escapeHtml(ph.description)}</span>
+                    </td>
+                    <td class="text-center">${escapeHtml(ph.default)}</td>
+                    <td class="text-center">${translation.appendable}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-danger remove-placeholder">Delete</button>
+                    </td>
+                </tr>
+            `);
+        });
+
+        $('#placeholder-table .remove-placeholder').off('click').on('click', function () {
+            const $row = $(this).closest('tr')
+            const index = $row.data('index');
+            const type = $row.data('type');
+            const fieldId = type === 'appendable' ? '#wikitemplate-appendable_content_placeholder' : '#wikitemplate-placeholders';
+            let placeholders = JSON.parse($(fieldId).val() || '[]');
+            placeholders.splice(index, 1);
+            $(fieldId).val(JSON.stringify(placeholders));
+            renderPlaceholderTable();
+        });
+
+    }
+
+    function replacePlaceholders(content, replacements) {
+        replacements.forEach(field => {
+            const key = field.name.toLowerCase();
+            const regex = new RegExp('{{\\s*' + key + '\\s*}}', 'gi');
+            content = content.replace(regex, field.value);
+        });
+        return content;
+    }
+
+    function addAppendableContent(is_appendable, appendable_content, appendable_content_placeholder) {
+        $('#pageeditform-isappendable').val(is_appendable);
+        if (is_appendable) {
+            $('#pageeditform-appendablecontent').val(appendable_content);
+            $('#pageeditform-appendablecontentplaceholder').val(appendable_content_placeholder);
+        }
+    }
+
+    function pollEditingStatus() {
+        const $container = $('[data-append-url-editing-status]');
+        const url = $container.data('append-url-editing-status');
+        if (!url) return;
+        client.get(url).then(function (response) {
+            if (response.success && response.isEditing) {
+                disableSubmit(response.user);
+            } else {
+                enableSubmit();
+            }
+        }).catch(function (e) {
+            module.log.error(e, true);
+        });
+    }
+
+    function disableSubmit(user) {
+        $('#append-save-button')
+            .prop('disabled', true)
+            .addClass('disabled')
+            .text(user + ' is editing...');
+    }
+
+    function enableSubmit() {
+        const $btn = $('#append-save-button');
+        const originalLabel = $btn.data('original-label') || 'Append';
+
+        $btn
+            .prop('disabled', false)
+            .removeClass('disabled')
+            .text(originalLabel);
+    }
+
+    function renderAppendablePlaceholderForm(response) {
+        const placeholders = response.placeholders? JSON.parse(response.placeholders): [];
+        const content = response.content;
+        const user = response.user;
+
+        let formHtml = '';
+        placeholders.forEach(ph => {
+            formHtml += `<div class="form-group mb-2">
+                            <label>${ph.description + ' (' + ph.key + ')'}</label>
+                            <input class="form-control" name="${ph.key}" value="${ph.default || ''}" required />
+                        </div>`;
+        });
+        $('#appendablePlaceholderFormFields').html(formHtml);
+        $('#appendablePlaceholderModal').modal('show');
+
+        $('#appendablePlaceholderForm').on('submit', function (e) {
+            e.preventDefault();
+            const formData = $(this).serializeArray();
+            const specialPlaceholders = applySpecialPlaceholders(content, "", user);
+            editedcontent = replacePlaceholders(specialPlaceholders.content, formData);
+            const editorWidget = Widget.instance('#pageappendform-content');
+            if (editorWidget != null){
+                insertContentIntoEditor(editorWidget, editedcontent);
+            }
+
+            $('#appendablePlaceholderModal').modal('hide');
+
+        })
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    $(document).on('pjax:send', function () {
+        // Remove modals related to the Wiki module
+        $('#templateSelectModal, #addPlaceholderModal, #placeholderModal, #appendablePlaceholderModal').remove();
+    
+        // Remove any stuck Bootstrap backdrop and cleanup body scroll lock
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open');
+    });
+     
     module.export = Form;
 });
 
@@ -651,6 +1278,9 @@ humhub.module('wiki.CategoryListView', function(module, require, $) {
                 $item.closest('.category_list_view, .wiki-page-list').sortable('cancel');
             }
             pageTitle.removeClass('wiki-page-dropped');
+            if(document.querySelector('.toggle-numbering').textContent.trim() === 'Disable Numbering'){
+                client.reload();
+            }
         }).catch(function (e) {
             module.log.error(e, true);
             $item.closest('.category_list_view, .wiki-page-list').sortable('cancel');
@@ -661,19 +1291,19 @@ humhub.module('wiki.CategoryListView', function(module, require, $) {
     CategoryListView.prototype.initDragButtonHoverDelay = function() {
         const HOVER_DELAY = 1000;
         const dragClass = '.wiki-page-control.drag-icon';
-    
+
         this.$.find('.page-title').each(function () {
             const $item = $(this);
             const $dragBtn = $item.find(dragClass);
-    
+
             let timer = null;
-    
+
             $item.on('mouseenter', function () {
                 timer = setTimeout(() => {
                     $dragBtn.addClass('visible');
                 }, HOVER_DELAY);
             });
-    
+
             $item.on('mouseleave', function () {
                 clearTimeout(timer);
                 $dragBtn.removeClass('visible');

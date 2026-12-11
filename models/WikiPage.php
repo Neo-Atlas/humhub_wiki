@@ -8,10 +8,10 @@
 
 namespace humhub\modules\wiki\models;
 
+use humhub\modules\activity\services\ActivityManager;
 use humhub\modules\content\components\ActiveQueryContent;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentContainerActiveRecord;
-use humhub\modules\search\interfaces\Searchable;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use humhub\modules\wiki\activities\WikiPageEditedActivity;
@@ -44,7 +44,7 @@ use yii\db\Expression;
  * @property-read WikiPageRevision $latestRevision
  * @property-read bool $isCategory
  */
-class WikiPage extends ContentActiveRecord implements Searchable
+class WikiPage extends ContentActiveRecord
 {
     public const SCENARIO_CREATE = 'create';
     public const SCENARIO_ADMINISTER = 'admin';
@@ -201,7 +201,7 @@ class WikiPage extends ContentActiveRecord implements Searchable
         }
 
         if (!$insert && !Yii::$app->user->isGuest) {
-            WikiPageEditedActivity::instance()->from(Yii::$app->user->getIdentity())->about($this)->create();
+            ActivityManager::dispatch(WikiPageEditedActivity::class, $this);
         }
 
         parent::afterSave($insert, $changedAttributes);
@@ -263,16 +263,16 @@ class WikiPage extends ContentActiveRecord implements Searchable
      * @throws \yii\base\InvalidConfigException
      * @throws \yii\db\IntegrityException
      */
-    public function canEditContent(User $user = null): bool
+    public function canEditContent(?User $user = null): bool
     {
         if ($this->content->canEdit()) {
             return true;
         }
 
         // Additional checking when user has no permission "Administer pages"
-        return !$this->isNewRecord &&
-            !$this->admin_only &&
-            $this->content->container->getPermissionManager($user)->can(EditPages::class);
+        return !$this->isNewRecord
+            && !$this->admin_only
+            && $this->content->container->getPermissionManager($user)->can(EditPages::class);
     }
 
     /**
@@ -421,7 +421,7 @@ class WikiPage extends ContentActiveRecord implements Searchable
         return $this->hasOne(static::class, ['id' => 'parent_page_id']);
     }
 
-    public function afterMove(ContentContainerActiveRecord $container = null)
+    public function afterMove(?ContentContainerActiveRecord $container = null)
     {
         if ($this->isCategory) {
             foreach ($this->findChildren()->each() as $childPage) {
@@ -435,9 +435,7 @@ class WikiPage extends ContentActiveRecord implements Searchable
 
     public function getIsCategory(): bool
     {
-        if (!isset($this->_isCategory)) {
-            $this->_isCategory = !$this->isNewRecord && $this->findChildren()->exists();
-        }
+        $this->_isCategory ??= !$this->isNewRecord && $this->findChildren()->exists();
 
         return $this->_isCategory;
     }

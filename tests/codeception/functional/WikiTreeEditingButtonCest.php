@@ -7,10 +7,11 @@ use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\Module;
 use humhub\modules\user\models\User;
+use wiki\FunctionalPermissionTest;
 use wiki\FunctionalTester;
 use Yii;
 
-class EditingButtonCest
+class EditingButtonCest extends FunctionalPermissionTest
 {
     public function testEditingButtonHtml(FunctionalTester $I)
     {

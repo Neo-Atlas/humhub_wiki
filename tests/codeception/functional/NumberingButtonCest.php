@@ -37,6 +37,9 @@ class NumberingButtonCest
         $I->see('Enable Numbering', 'a.toggle-numbering');
         $I->click('a.toggle-numbering');
         $I->see('Disable Numbering', 'a.toggle-numbering');
+        $I->see('1 Test Wiki Page', '.page-title-text');
+        $I->amOnSpace($space->guid, '/wiki/overview/list-categories');
+        $I->see('1 Test Wiki Page', '.page-title-text');
         $I->click('a.toggle-numbering');
         $I->see('Enable Numbering', 'a.toggle-numbering');
     }

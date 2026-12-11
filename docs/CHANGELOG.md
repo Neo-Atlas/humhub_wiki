@@ -1,6 +1,90 @@
 Changelog
 =========
 
+2.6.5 (November 6, 2026)
+------------------------
+- Fix #451: Topics selected on a wiki page were dropped on save for users without the "Add Topics" permission
+
+2.6.4 (October 26, 2026)
+------------------------
+- Fix: Use own "Read more" translation instead of the `UiModule.base` category removed in HumHub 1.20
+- Fix: Page index uses the available width for long headings and aligns wrapped lines
+
+2.6.3 (October 13, 2026)
+------------------------
+- Fix #443: PHP 8.5 deprecation "Using null as an array offset" on the wiki page list
+- Fix: Refined page sorting
+- Fix: Refined revision API handling
+
+2.6.2 (September 8, 2026)
+-------------------------
+- Fix #436: Subpages box width on small screens (from 2.5.12)
+- Enh: Automated code refactoring using Rector (from 2.5.13)
+
+2.6.1 (July 8, 2026)
+--------------------
+- Enh #431: Add aria-label attribute for icon-only buttons
+
+2.6.0 (June 5, 2026)
+---------------------
+- Enh #410: Update for HumHub 1.19
+
+2.5.13 (October 12, 2026)
+-------------------------
+- Enh: Automated code refactoring for HumHub 1.18.1 using Rector
+- Fix: Refined page sorting
+- Fix: Refined revision API handling
+
+2.5.12 (August 4, 2026)
+-----------------------
+- Fix #436: Fix subpages box width on small screens
+
+2.5.11 (July 8, 2026)
+---------------------
+- Enh #432: Add State badge to wiki page header
+
+2.5.10 (May 18, 2026)
+---------------------
+- Fix #428: Improve Table of Contents style after aligned images
+
+2.5.9 (May 2, 2026)
+-------------------
+- Fix #427: Add hidden filter to topic badges
+
+2.5.8 (March 6, 2026)
+----------------------
+- Fix #425: Fix missing translations
+
+2.5.7 (March 4, 2026)
+----------------------
+- Fix #423: Fix button icon
+
+2.5.6 (Februrary 26, 2025)
+--------------------------
+- Fix #421: Labels encoding (see [migration guide](https://github.com/humhub/humhub/blob/master/MIGRATE-DEV.md#version-1181))
+
+2.5.5 (February 13, 2026)
+-----------------------
+- Fix #404: `.row` HTML elements without `.container` overflow
+- Fix: Wiki width on large screens
+- Fix #405: Various styling fixes since migration to Bootstrap 5
+- Fix #418: Fix Wiki Page Index on Smaller Screens
+
+2.5.4 (December 12, 2025)
+-------------------------
+- Fix #330: Update module resources path
+- Fix #390: Improved Module Test GitHub Actions
+- Fix #391: Fix embedded videos after confirming consent
+- Fix #393: The "delayed loading" of the wiki Move article tree icon is missing
+- Fix #394: Implemented `module-coding-standards`
+- Fix #397: Fix null params for PHP 8.4
+- Enh #399: Convert swagger docs to OpenAPI 3.0
+- Fix #402: Search Bar submit button border and shadow
+
+2.5.3 (August 25, 2025)
+-----------------------
+- Enh #376: Migration to Bootstrap 5 for HumHub 1.18
+
 2.4.0 (July 11, 2025)
 ---------------------
 - Enh #380: Use content ID in the "Custom Pages" extension

@@ -61,8 +61,11 @@ humhub.module('wiki.Page', function (module, require, $) {
 
         // Wrap header + content below(before next header) into a block,
         // in order to make the header-edit-link visible only on hover the block
-        this.$.html(this.$.html().replace(/(<h([1-3]).*?>.+?<\/h\2>([\s\S]*?(?=<h[1-3]|$)))/ig,
-            '<div class="wiki-page-header-wrapper">$1</div>'));
+        this.$.find('h1, h2, h3').each(function () {
+            if (!$(this).parent().hasClass('wiki-page-header-wrapper')) {
+                $(this).nextUntil('h1, h2, h3').addBack().wrapAll('<div class="wiki-page-header-wrapper"></div>');
+            }
+        });
 
         this.$.find('h1,h2,h3').each(function () {
             const anchor = $(this).find('a.header-anchor');
@@ -78,7 +81,7 @@ humhub.module('wiki.Page', function (module, require, $) {
     Page.prototype.buildIndex = function () {
         var $list = $('<ul class="nav nav-pills nav-stacked">');
 
-        var $listHeader = $('<li><a href="#">' + wikiView.text('pageindex') + '</li></a>').on('click', function (evt) {
+        var $listHeader = $('<li class="nav-item"><a href="#" class="nav-link">' + wikiView.text('pageindex') + '</li></a>').on('click', function (evt) {
             evt.preventDefault();
             var $siblings = $(this).siblings(':not(.nav-divider)');
             if ($siblings.first().is(':visible')) {
@@ -138,7 +141,7 @@ humhub.module('wiki.Page', function (module, require, $) {
 
             var $li = $('<li>');
 
-            var cssClass = 'wiki-page-index-section wiki-page-index-section-level' + currentHeaderLevel;
+            var cssClass = 'nav-item wiki-page-index-section wiki-page-index-section-level' + currentHeaderLevel;
 
             $li.addClass(cssClass);
 

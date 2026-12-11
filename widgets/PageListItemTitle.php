@@ -12,12 +12,14 @@ use humhub\components\Widget;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\modules\wiki\models\HierarchyItem;
 use humhub\modules\wiki\services\HierarchyListService;
+use humhub\modules\wiki\services\OverviewNumbering;
 use Yii;
 
 class PageListItemTitle extends Widget
 {
-    public HierarchyListService|null $service = null;
-    public HierarchyItem|null $item = null;
+    public ?HierarchyListService $service = null;
+    public ?HierarchyItem $item = null;
+    private ?OverviewNumbering $numbering = null;
 
     /**
      * @var string
@@ -81,19 +83,21 @@ class PageListItemTitle extends Widget
             }
         }
 
-        if ($this->titleInfo === null &&
-            $this->showNumFoldedSubpages &&
-            ($this->maxLevel !== null && $this->level === $this->maxLevel)) {
+        if ($this->titleInfo === null
+            && $this->showNumFoldedSubpages
+            && ($this->maxLevel !== null && $this->level === $this->maxLevel)) {
             if ($childrenCount = $this->service->getItemChildrenCount($this->item->id)) {
                 $this->titleInfo = Yii::t('WikiModule.base', '({n,plural,=1{+1 subpage}other{+{count} subpages}})', ['n' => $childrenCount, 'count' => $childrenCount]);
+                // Display only number on small screens
+                $this->titleInfo = '<span class="d-none d-sm-inline">' . $this->titleInfo . '</span>'
+                    . '<span class="d-sm-none">(+' . $childrenCount . ')</span>';
             }
         }
 
-        $module = Yii::$app->getModule('wiki');        
-        $user = Yii::$app->user->identity;
-        $numberingEnabled = $module->settings->contentContainer($user)->get('overviewNumberingEnabled');
-        $editingEnabled = $module->settings->contentContainer($user)->get('wikiTreeEditingEnabled', FALSE);
-        
+        $settings = Yii::$app->getModule('wiki')->settings->user();
+        $numberingEnabled = $settings?->get('overviewNumberingEnabled');
+        $editingEnabled = $settings?->get('wikiTreeEditingEnabled', false);
+
         return $this->render('pageListItemTitle', [
             'service' => $this->service,
             'item' => $this->item,
@@ -102,7 +106,7 @@ class PageListItemTitle extends Widget
             'titleInfo' => $this->titleInfo,
             'url' => $this->service->getWikiUrl($this->item),
             'icon' => $this->icon ?? $icon,
-            'showDrag' => $this->showDrag and $editingEnabled,
+            'showDrag' => $this->showDrag && $editingEnabled,
             'showAddPage' => $this->showAddPage,
             'options' => $this->getOptions(),
             'level' => $this->level,
@@ -111,19 +115,8 @@ class PageListItemTitle extends Widget
     
     public function generateNumbering($level)
     {
-        static $numbering = [];
-
-        if (!isset($numbering[$level])) {
-            $numbering[$level] = 1;
-        } else {
-            $numbering[$level]++;
-        }
-
-        for ($i = $level + 1; $i < count($numbering); $i++) {
-            $numbering[$i] = 0;
-        }
-
-        return implode('.', array_filter($numbering));
+        $this->numbering ??= $this->service->numbering ?? new OverviewNumbering();
+        return $this->numbering->next($level);
     }
 
     public function getOptions(): array

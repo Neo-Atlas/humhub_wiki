@@ -5,9 +5,9 @@
  * @license https://www.humhub.com/licences
  */
 
+use humhub\components\View;
 use humhub\modules\comment\widgets\Comments;
 use humhub\modules\content\widgets\ContentObjectLinks;
-use humhub\modules\ui\view\components\View;
 use humhub\modules\wiki\assets\Assets;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
@@ -21,12 +21,7 @@ use humhub\modules\wiki\helpers\Url;
 
 Assets::register($this);
 
-// Get the current module
-$module = Yii::$app->getModule('wiki');                    
-// Get the current user
-$user = Yii::$app->user->identity;
-// Retrieve the current numbering state for this user from the settings
-$numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberingEnabled');
+$numberingEnabled = Yii::$app->getModule('wiki')->settings->user()?->get('wikiNumberingEnabled');
 ?>
 <?= $this->render('_view_header', ['page' => $page, 'revision' => $revision, 'displayTitle' => false]) ?>
 
@@ -40,8 +35,8 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
 <div class="wall-entry-controls social-controls">
     <?= ContentObjectLinks::widget([
         'object' => $page,
-        'seperator' => '&middot;',
+        'seperator' => ' &middot; ',
     ]) ?>
 </div>
 
-<?= Comments::widget(['object' => $page]) ?>
+<?= Comments::widget(['content' => $page->content]) ?>

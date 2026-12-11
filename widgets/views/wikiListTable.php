@@ -5,7 +5,7 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\libs\Html;
+use humhub\helpers\Html;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\widgets\GridView;
 use yii\data\ActiveDataProvider;
@@ -23,9 +23,7 @@ use yii\data\ActiveDataProvider;
         [
             'attribute' => 'title',
             'format' => 'raw',
-            'value' => function (WikiPage $model) {
-                return $this->render('wikiListTableRow', ['wikiPage' => $model]);
-            },
+            'value' => fn(WikiPage $model) => $this->render('wikiListTableRow', ['wikiPage' => $model]),
         ],
     ],
 ]) ?>

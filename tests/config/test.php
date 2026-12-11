@@ -11,6 +11,7 @@ return [
     'modules' => ['wiki'],
     'fixtures' => [
         'default',
+        'wiki_template' => 'humhub\modules\wiki\tests\codeception\fixtures\WikiTemplateFixture',
         'wiki' => 'humhub\modules\wiki\tests\codeception\fixtures\WikiPageFixture',
     ],
 ];

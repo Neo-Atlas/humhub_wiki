@@ -2,7 +2,8 @@
 
 namespace humhub\modules\wiki;
 
-use humhub\libs\Html;
+use humhub\helpers\ControllerHelper;
+use humhub\helpers\Html;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\widgets\WallEntryControls;
 use humhub\modules\legal\events\UserDataCollectionEvent;
@@ -45,7 +46,7 @@ class Events
                 'label' => Html::encode($settings->module_label),
                 'url' => $container->createUrl('/wiki/page'),
                 'icon' => 'book',
-                'isActive' => MenuLink::isActiveState('wiki'),
+                'isActive' => ControllerHelper::isActivePath('wiki'),
             ]));
         }
 
@@ -61,7 +62,7 @@ class Events
                 'label' => Html::encode($containerMenuWikiPage->title),
                 'url' => $containerMenuWikiPage->getUrl(),
                 // @TODO: change to use 4th argument of `isActiveState` after v17 release
-                'isActive' => $containerMenuWikiPage->id == Yii::$app->request->get('id') && MenuLink::isActiveState('wiki', 'page', 'view'),
+                'isActive' => $containerMenuWikiPage->id == Yii::$app->request->get('id') && ControllerHelper::isActivePath('wiki', 'page', 'view'),
                 'icon' => 'file-text-o',
                 'sortOrder' => $containerMenuWikiPage->container_menu_order,
             ]));
@@ -120,9 +121,7 @@ class Events
 
     public static function onLegalModuleUserDataExport(UserDataCollectionEvent $event)
     {
-        $event->addExportData('wiki', array_map(function ($page) {
-            return RestDefinitions::getWikiPage($page);
-        }, WikiPage::find()
+        $event->addExportData('wiki', array_map(RestDefinitions::getWikiPage(...), WikiPage::find()
             ->joinWith('content')
             ->andWhere(['content.created_by' => $event->user->id])
             ->all()));

@@ -65,6 +65,10 @@ abstract class ItemDrop extends Model
 
     public function save()
     {
+        if (!$this->validate() || !$this->getModel()) {
+            return false;
+        }
+
         try {
             return $this->moveItemIndex($this->id, $this->index);
         } catch (\Throwable $e) {
@@ -110,10 +114,7 @@ abstract class ItemDrop extends Model
 
             $transaction->commit();
             return true;
-        } catch (\Exception $e) {
-            $transaction->rollBack();
-            throw $e;
-        } catch (\Throwable $e) {
+        } catch (\Exception|\Throwable $e) {
             $transaction->rollBack();
             throw $e;
         }

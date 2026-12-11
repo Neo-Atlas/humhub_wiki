@@ -1,15 +1,16 @@
 <?php
 
-use humhub\libs\Html;
+use humhub\helpers\Html;
+use humhub\modules\content\widgets\StateBadge;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
 use humhub\modules\wiki\widgets\WikiMenu;
 use humhub\modules\wiki\widgets\WikiPath;
-use humhub\widgets\Link;
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\bootstrap\Link;
 use humhub\widgets\TimeAgo;
-use humhub\widgets\Button;
 
 /* @var $page WikiPage */
 /* @var $revision WikiPageRevision */
@@ -20,12 +21,7 @@ if (empty($buttons)) {
     $buttons = WikiMenu::LINK_EDIT;
 }
 
-// Get the current module
-$module = Yii::$app->getModule('wiki');                      
-// Get the current user
-$user = Yii::$app->user->identity;
-// Retrieve the current numbering state for this user from the settings
-$numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberingEnabled');
+$numberingEnabled = Yii::$app->getModule('wiki')->settings->user()?->get('wikiNumberingEnabled');
 ?>
 
 <div class="print-header">
@@ -36,12 +32,13 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
     <div class="wiki-headline-top">
         <?= WikiPath::widget(['page' => $page]) ?>
         <div class="toggle-numbering">
-            <!-- Add toggle switch with URL-based parameter for numbering-->
-            <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-info toggle-numbering">
-                <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
-            </a>
+            <?php if (!Yii::$app->user->isGuest): ?>
+                <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-accent toggle-numbering">
+                    <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
+                </a>
+            <?php endif; ?>
             <?php if ($page->is_appendable) : ?>
-                <?= Button::info(Yii::t('WikiModule.base', 'Append Content'))->link(Url::toWikiAppend($page))->loader(false)->sm()->cssclass('append-content')->icon('fa-plus'); ?>
+                <?= Button::accent(Yii::t('WikiModule.base', 'Append Content'))->link(Url::toWikiAppend($page))->loader(false)->sm()->cssClass('append-content')->icon('fa-plus'); ?>
             <?php endif; ?>
         </div>
         <?= WikiMenu::widget([
@@ -68,11 +65,13 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
         <?php endif; ?>
 
         <?php if ($page->content->isPublic()) : ?>
-            <?= Icon::get('globe')->tooltip(Yii::t('ContentModule.widgets_views_label', 'Public'))->color('info') ?>
+            <?= Icon::get('globe')->tooltip(Yii::t('ContentModule.widgets_views_label', 'Public'))->color('accent') ?>
         <?php endif; ?>
 
         <?php if ($page->admin_only) : ?>
             <?= Icon::get('lock')->tooltip(Yii::t('ContentModule.widgets_views_label', 'Protected')) ?>
         <?php endif; ?>
+
+         <?= StateBadge::widget(['model' => $page]) ?>
     </div>
 </div>

@@ -5,10 +5,9 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\libs\Html;
-use humhub\modules\ui\icon\widgets\Icon;
-use humhub\widgets\Button;
-use yii\widgets\ActiveForm;
+use humhub\helpers\Html;
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\form\ActiveForm;
 
 /* @var $placeholder string */
 /* @var $keyword string */
@@ -19,6 +18,9 @@ use yii\widgets\ActiveForm;
 
 <?= Html::textInput('keyword', $keyword, ['placeholder' => $placeholder, 'class' => 'form-control']) ?>
 
-<?= Button::defaultType(Icon::get('search'))->submit() ?>
+<?= Button::light()
+    ->icon('search')
+    ->options(['aria-label' => Yii::t('base', 'Search')])
+    ->submit() ?>
 
 <?php ActiveForm::end() ?>

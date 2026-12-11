@@ -2,8 +2,8 @@
 nbproject
 .idea/*
 .gitmodules
-/composer.lock
-
+/vendor/
+composer.lock
 node_modules
 
 /.buildpath

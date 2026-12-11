@@ -5,11 +5,11 @@
  * @license https://www.humhub.com/licences
  */
 
-use humhub\libs\Html;
+use humhub\helpers\Html;
 use humhub\modules\ui\icon\widgets\Icon;
 use humhub\modules\wiki\models\HierarchyItem;
 use humhub\modules\wiki\services\HierarchyListService;
-use humhub\widgets\Button;
+use humhub\widgets\bootstrap\Link;
 
 /* @var $service HierarchyListService */
 /* @var $item HierarchyItem */
@@ -24,8 +24,13 @@ use humhub\widgets\Button;
 ?>
 <?= Html::beginTag('div', $options) ?>
     <div>
-        <?= Button::asLink()->icon('arrows')->cssClass('wiki-page-control drag-icon')->visible($item && $showDrag) ?>
-        <?= ($icon ? Icon::get($icon) . ' ' : '') . Html::tag($url ? 'a' : 'span', Html::encode($title), ['href' => $url, 'class' => 'page-title-text']) ?>
+        <?= Link::to()
+            ->icon('arrows')
+            ->cssClass('wiki-page-control drag-icon link-icon-only')
+            ->options(['aria-label' => Yii::t('WikiModule.base', 'Drag to reorder')])
+            ->visible($item && $showDrag) ?>
+        <?= ($icon ? Icon::get($icon) . ' ' : '') ?>
+        <?= Html::tag($url ? 'a' : 'span', Html::encode($title), ['href' => $url, 'class' => 'page-title-text']) ?>
         <?php if ($titleInfo) : ?>
             <span class="page-title-info"><?= $titleInfo ?></span>
         <?php endif; ?>
@@ -34,8 +39,9 @@ use humhub\widgets\Button;
         <span class="page-title-icon"><?= Icon::get($titleIcon) ?></span>
     <?php endif; ?>
     <?php if ($item && $showAddPage) : ?>
-        <?= Button::asLink(null, $service->getNewWikiPageUrl($item))->icon('fa-plus')
-            ->cssClass('wiki-page-control tt wiki-category-add')
-            ->title(Yii::t('WikiModule.base', 'Add Page')) ?>
+        <?= Link::to(null, $service->getNewWikiPageUrl($item))
+            ->icon('plus')
+            ->cssClass('wiki-page-control wiki-category-add')
+            ->tooltip(Yii::t('WikiModule.base', 'Add Page')) ?>
     <?php endif; ?>
 <?= Html::endTag('div') ?>

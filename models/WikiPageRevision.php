@@ -44,8 +44,8 @@ class WikiPageRevision extends ActiveRecord
         // NOTE: you should only define rules for those attributes that
         // will receive user inputs.
         return [
-            [['revision', 'wiki_page_id', 'user_id'], 'required'],
-            [['revision', 'is_latest', 'wiki_page_id', 'user_id'], 'integer'],
+            [['!revision', 'wiki_page_id', '!user_id'], 'required'],
+            [['!revision', 'is_latest', 'wiki_page_id', '!user_id'], 'integer'],
             ['content', 'safe'],
         ];
     }
@@ -133,8 +133,8 @@ class WikiPageRevision extends ActiveRecord
      */
     private function createOrFindPageByTitle(string $title): ?WikiPage
     {
-        if (preg_match('/^\d+$/', $title) &&
-            WikiPage::find()->contentContainer($this->page->content->container)->where(['wiki_page.id' => $title])->exists()) {
+        if (preg_match('/^\d+$/', $title)
+            && WikiPage::find()->contentContainer($this->page->content->container)->where(['wiki_page.id' => $title])->exists()) {
             // Exclude case when title is ID of the existing Wiki Page
             return null;
         }
