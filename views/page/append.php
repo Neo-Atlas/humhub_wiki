@@ -2,11 +2,11 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
-use humhub\widgets\Button;
+use humhub\widgets\bootstrap\Button;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\widgets\WikiEditor;
 use humhub\modules\wiki\assets\Assets;
-use humhub\widgets\Modal;
+use humhub\widgets\modal\JsModal;
 use humhub\modules\wiki\widgets\WikiLinkJsModal;
 
 
@@ -17,9 +17,9 @@ Assets::register($this);
 <div class="panel panel-default">
     <div class="panel-body">
         <h1><?= Html::encode(Yii::t('WikiModule.base', 'Append Content')) ?></h1>
-        <?= Modal::widget([
+        <?= JsModal::widget([
                 'id' => 'appendablePlaceholderModal',
-                'header' => Yii::t('WikiModule.base', '<strong>Fill in Placeholders</strong>'),
+                'title' => Yii::t('WikiModule.base', '<strong>Fill in Placeholders</strong>'),
                 'body' => '<div id="appendablePlaceholderFormContainer">
                     <form id="appendablePlaceholderForm">
                         <div id="appendablePlaceholderFormFields"></div>

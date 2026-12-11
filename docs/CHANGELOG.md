@@ -1,6 +1,34 @@
 Changelog
 =========
 
+2.6.5 (November 6, 2026)
+------------------------
+- Fix #451: Topics selected on a wiki page were dropped on save for users without the "Add Topics" permission
+
+2.6.4 (October 26, 2026)
+------------------------
+- Fix: Use own "Read more" translation instead of the `UiModule.base` category removed in HumHub 1.20
+- Fix: Page index uses the available width for long headings and aligns wrapped lines
+
+2.6.3 (October 13, 2026)
+------------------------
+- Fix #443: PHP 8.5 deprecation "Using null as an array offset" on the wiki page list
+- Fix: Refined page sorting
+- Fix: Refined revision API handling
+
+2.6.2 (September 8, 2026)
+-------------------------
+- Fix #436: Subpages box width on small screens (from 2.5.12)
+- Enh: Automated code refactoring using Rector (from 2.5.13)
+
+2.6.1 (July 8, 2026)
+--------------------
+- Enh #431: Add aria-label attribute for icon-only buttons
+
+2.6.0 (June 5, 2026)
+---------------------
+- Enh #410: Update for HumHub 1.19
+
 2.5.13 (October 12, 2026)
 -------------------------
 - Enh: Automated code refactoring for HumHub 1.18.1 using Rector

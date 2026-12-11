@@ -2,11 +2,11 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
-use humhub\widgets\Button;
+use humhub\widgets\bootstrap\Button;
 use humhub\modules\wiki\helpers\Url;
 use humhub\modules\content\widgets\richtext\ProsemirrorRichTextEditor;
 use humhub\modules\wiki\assets\Assets;
-use humhub\widgets\Modal;
+use humhub\widgets\modal\JsModal;
 
 
 $this->registerJSConfig([
@@ -49,7 +49,7 @@ $this->title = $model->isNewRecord ? Yii::t('WikiModule.base', 'Create Template'
 
         <?= $form->field($model, 'appendable_content_placeholder')->textInput()->hiddenInput()->label(false) ?>
         
-        <?= Button::primary(Yii::t('WikiModule.base', 'Create Placeholder'))->action('addPlaceholder')->loader(false)->xs()->right() ?>
+        <?= Button::primary(Yii::t('WikiModule.base', 'Create Placeholder'))->action('addPlaceholder')->loader(false)->sm()->right() ?>
         <?= $form->field($model, 'placeholders')->textInput()->hiddenInput() ?>
 
         <div id="placeholder-table-container">
@@ -84,16 +84,16 @@ $this->title = $model->isNewRecord ? Yii::t('WikiModule.base', 'Create Template'
             </table>
         </div>
 
-        <?= Modal::widget([
+        <?= JsModal::widget([
                 'id' => 'addPlaceholderModal',
-                'header' => Yii::t('WikiModule.base', '<strong>Add Placeholder</strong>'),
+                'title' => Yii::t('WikiModule.base', '<strong>Add Placeholder</strong>'),
                 'body' => '<div id="newPlaceholderFormContainer"></div>',
                 'footer' =>  false
         ]); ?>
         <hr>
         <div class="form-group">
             <?= Button::save()->submit() ?>
-            <?= Button::defaultType(Yii::t('WikiModule.base','Cancel'))->link(Url::toWikiTemplateIndex())?>
+            <?= Button::light(Yii::t('WikiModule.base','Cancel'))->link(Url::toWikiTemplateIndex())?>
         </div>
         <?php ActiveForm::end(); ?>
     </div>

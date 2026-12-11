@@ -44,4 +44,4 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
     ]) ?>
 </div>
 
-<?= Comments::widget(['object' => $page]) ?>
+<?= Comments::widget(['content' => $page->content]) ?>
