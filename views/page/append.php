@@ -7,7 +7,7 @@ use humhub\modules\wiki\helpers\Url;
 use humhub\modules\wiki\widgets\WikiEditor;
 use humhub\modules\wiki\assets\Assets;
 use humhub\widgets\Modal;
-use humhub\modules\wiki\widgets\WikiLinkModal;
+use humhub\modules\wiki\widgets\WikiLinkJsModal;
 
 
 /** @var $model \humhub\modules\wiki\models\WikiTemplate */
@@ -33,14 +33,14 @@ Assets::register($this);
                     'data-ui-init' => '1'],
                 ]); ?>
         
-        <div id="append-editor" data-append-url-editing-status="<?= Html::encode(Url::toWikiEditingStatus($appendForm->page)) ?>" data-url-append-content = <?=Url::toWikiGetAppendContent($appendForm->page);?> >
+        <div id="append-editor" data-append-url-editing-status="<?= Html::encode(Url::toWikiEditingStatus($appendForm->page)) ?>" data-url-append-content="<?= Html::encode(Url::toWikiGetAppendContent($appendForm->page)) ?>">
             <?= $form->field($appendForm->page, 'title')
                         ->textInput([
                             'disabled' => true,
                         ])->label(false); ?>
             
             <?= $form->field($appendForm, 'content')->widget(WikiEditor::class) ?>
-        <div>
+        </div>
         <?= Button::save(Yii::t('WikiModule.base', 'Append'))
         ->id('append-save-button')
         ->submit()
@@ -50,4 +50,4 @@ Assets::register($this);
     </div>
 </div>
 
-<?= WikiLinkModal::widget(['contentContainer' => $contentContainer]) ?>
+<?= WikiLinkJsModal::widget(['contentContainer' => $contentContainer]) ?>
