@@ -1,6 +1,40 @@
 Changelog
 =========
 
+2.5.13 (October 12, 2026)
+-------------------------
+- Enh: Automated code refactoring for HumHub 1.18.1 using Rector
+- Fix: Refined page sorting
+- Fix: Refined revision API handling
+
+2.5.12 (August 4, 2026)
+-----------------------
+- Fix #436: Fix subpages box width on small screens
+
+2.5.11 (July 8, 2026)
+---------------------
+- Enh #432: Add State badge to wiki page header
+
+2.5.10 (May 18, 2026)
+---------------------
+- Fix #428: Improve Table of Contents style after aligned images
+
+2.5.9 (May 2, 2026)
+-------------------
+- Fix #427: Add hidden filter to topic badges
+
+2.5.8 (March 6, 2026)
+----------------------
+- Fix #425: Fix missing translations
+
+2.5.7 (March 4, 2026)
+----------------------
+- Fix #423: Fix button icon
+
+2.5.6 (Februrary 26, 2025)
+--------------------------
+- Fix #421: Labels encoding (see [migration guide](https://github.com/humhub/humhub/blob/master/MIGRATE-DEV.md#version-1181))
+
 2.5.5 (February 13, 2026)
 -----------------------
 - Fix #404: `.row` HTML elements without `.container` overflow
