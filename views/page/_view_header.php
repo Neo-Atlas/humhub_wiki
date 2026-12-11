@@ -8,9 +8,9 @@ use humhub\modules\wiki\models\WikiPage;
 use humhub\modules\wiki\models\WikiPageRevision;
 use humhub\modules\wiki\widgets\WikiMenu;
 use humhub\modules\wiki\widgets\WikiPath;
+use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\TimeAgo;
-use humhub\widgets\Button;
 
 /* @var $page WikiPage */
 /* @var $revision WikiPageRevision */
@@ -38,11 +38,11 @@ $numberingEnabled = $module->settings->contentContainer($user)->get('wikiNumberi
         <?= WikiPath::widget(['page' => $page]) ?>
         <div class="toggle-numbering">
             <!-- Add toggle switch with URL-based parameter for numbering-->
-            <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-info toggle-numbering">
+            <a href="<?= Url::current(['toggle-numbering']) ?>" class="btn-sm btn btn-accent toggle-numbering">
                 <?= $numberingEnabled ? Yii::t('WikiModule.base', 'Disable Numbering') : Yii::t('WikiModule.base', 'Enable Numbering') ?>
             </a>
             <?php if ($page->is_appendable) : ?>
-                <?= Button::info(Yii::t('WikiModule.base', 'Append Content'))->link(Url::toWikiAppend($page))->loader(false)->sm()->cssclass('append-content')->icon('fa-plus'); ?>
+                <?= Button::accent(Yii::t('WikiModule.base', 'Append Content'))->link(Url::toWikiAppend($page))->loader(false)->sm()->cssClass('append-content')->icon('fa-plus'); ?>
             <?php endif; ?>
         </div>
         <?= WikiMenu::widget([
